@@ -2,6 +2,12 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
+<script>
+/* til: eduhakimov.lang saytdagi hamma ilovalar uchun bitta; UZ sahifa index.html, RU sahifa ru.html */
+(function(){var bu=/ru\.html$/.test(location.pathname)?"ru":"uz",v="";try{v=localStorage.getItem("eduhakimov.lang")}catch(e){}
+if((v==="uz"||v==="ru")&&v!==bu)location.replace((v==="ru"?"ru.html":"index.html")+location.search+location.hash)})();
+function setTil(v){try{localStorage.setItem("eduhakimov.lang",v)}catch(e){}location.href=(v==="ru"?"ru.html":"index.html")+location.hash}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grammatika Metro</title>
 <!-- eduhakimov-himoya -->
@@ -390,11 +396,15 @@ td:nth-child(-n+3){font-family:var(--mono);font-weight:500}
   .blk,.card{padding:16px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.til{display:inline-flex;gap:2px;margin-left:auto;flex:none}
+.til button{font:600 12px/1 system-ui,sans-serif;padding:6px 8px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px;cursor:pointer;opacity:.55}
+html[lang=uz] .til [data-til=uz],html[lang=ru] .til [data-til=ru]{opacity:1}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="#home"><span class="logo">M</span>Grammatika Metro</a>
+  <div class="til" role="group" aria-label="Til"><button type="button" onclick="setTil('uz')" data-til="uz">UZ</button><button type="button" onclick="setTil('ru')" data-til="ru">RU</button></div>
   <nav class="nav" id="nav">
     <a href="#home">Xarita</a>
     <a href="#takror">Takror<span class="nb" id="nb" hidden></span></a>
