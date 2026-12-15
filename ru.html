@@ -403,9 +403,8 @@ td:nth-child(-n+3){font-family:var(--mono);font-weight:500}
 html[lang=uz] .til [data-til=uz],html[lang=ru] .til [data-til=ru]{opacity:1}
 
 /* Test Master */
-.tm-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tm-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .tm-tab.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
-@media(max-width:640px){.tm-tabs{grid-template-columns:repeat(2,1fr)}}
 .tm-grp h2{font:700 15px var(--mono);color:var(--mut);margin:0 0 12px;text-transform:uppercase;letter-spacing:.04em}
 .tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
 .tm-t{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border-radius:var(--r2,10px);border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
@@ -418,6 +417,26 @@ html[lang=uz] .til [data-til=uz],html[lang=ru] .til [data-til=ru]{opacity:1}
 .tm-lk{text-decoration:none;color:var(--ink);cursor:pointer;font-family:var(--body,inherit);font-size:13.5px}
 .tm-lk:hover{border-color:var(--ink);background:var(--soft)}
 .tm-more .chips{gap:8px}
+.tm-rows{display:grid;gap:8px}
+.tm-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 15px;border-radius:var(--r2,10px);border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);text-decoration:none;font-weight:500}
+.tm-row:hover{border-color:var(--ink)}
+.tm-row em{font:700 12.5px var(--mono);font-style:normal;color:var(--mut);white-space:nowrap}.tm-row em.has{color:var(--ok)}
+.st-tm{margin-top:2px;font:600 11.5px var(--mono)!important}.st-tm.has{color:var(--ok)!important}
+.tm-th{margin:0;color:var(--mut);font-size:15px}.tm-th a{font-weight:600}
+.tm-ban{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center;margin-top:36px;padding:32px;border-radius:var(--r,14px);border:1px solid var(--rule);background:linear-gradient(135deg,color-mix(in srgb,var(--go) 20%,var(--card)),var(--card) 62%)}
+.tm-ban-t{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.tm-ban h2{font:800 clamp(24px,3.4vw,34px)/1.12 var(--disp);margin:0}
+.tm-ban-s{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tm-ban-s div{display:flex;flex-direction:column;gap:2px;padding:16px 14px;border-radius:var(--r2,10px);background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--rule)}
+.tm-ban-s b{font:800 clamp(22px,3vw,30px)/1 var(--disp)}.tm-ban-s span{color:var(--mut);font-size:13px}
+@media(max-width:760px){.tm-ban{grid-template-columns:1fr;padding:22px;gap:20px}.tm-ban-s{gap:8px}.tm-ban-s div{padding:12px 10px}}
+.tm-search{width:100%;max-width:520px;padding:12px 16px;border-radius:var(--r2,10px);border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px inherit}
+.tm-search:focus{outline:none;border-color:var(--ink)}
+button.st{background:none;border:0;text-align:left;color:inherit;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer}
+.st.tm-st.on{color:var(--lc)}
+.tm-pn{grid-column:1/-1;margin-top:2px;padding:14px;border-radius:var(--r2,10px);background:var(--soft);display:flex;flex-direction:column;gap:10px}
+.tm-row small{color:var(--mut);font-weight:400;font-size:12.5px;margin-left:6px}
+.tm-bk{display:flex;gap:8px;flex-wrap:wrap}.tm-bkb.on{background:var(--acc);color:var(--onacc,var(--card));border-color:var(--acc)}
 .tm-no{color:var(--mut)}
 .tm-l{display:inline-block;width:1.7em;font:700 12.5px var(--mono);color:var(--mut)}
 .inrow select{flex:1;min-width:200px;padding:11px 14px;border-radius:var(--r2,10px);border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px var(--mono)}
@@ -1473,6 +1492,18 @@ function kirish(){
 }
 
 /* ---------- home ---------- */
+function tmBadge(id){
+  const l=TMAP[id];if(!l)return "";
+  const bs=l.map(x=>tmBest(x[2])).filter(b=>b!=null);
+  return `<small class="st-tm${bs.length?" has":""}">Test: ${bs.length?Math.max(...bs)+"% · ":""}${bs.length}/${l.length}</small>`;
+}
+function tmBanner(){
+  const done=Object.keys(P.best).filter(k=>k.startsWith("tm|")).length;
+  return `<section class="tm-ban"><div class="tm-ban-t"><p class="eyebrow">Test Master</p><h2>Изучи теорию и сразу решай тест.</h2>
+    <p class="lead">В конце каждой станции — тесты по этой теме. Если ошибётесь, мы подскажем, какой урок повторить.</p>
+    <div class="hero-act"><a class="btn pri" href="#testmaster">Открыть тесты</a></div></div>
+    <div class="tm-ban-s"><div><b>${TMSTAT.t}</b><span>test</span></div><div><b>${TMSTAT.q.toLocaleString("en")}</b><span>savol</span></div><div><b>${done}</b><span>вы решили</span></div></div></section>`;
+}
 function home(){
   const d=doneCount(),next=(!d&&byId[P.start])||LESSONS.find(l=>!P.done[l.id])||LESSONS[0];
   let h=`<section class="hero"><div class="hero-t">
@@ -1486,10 +1517,10 @@ function home(){
     <div id="bw"></div>
     <div class="legend">${LEG}</div>
   </div></section>
+  ${tmBanner()}
   <section class="tools">
     <a class="tool" href="#takror"><b>Повторение</b><span>Интервальное повторение, тетрадь ошибок и смешанное упражнение.</span></a>
     <a class="tool" href="#kirish"><b>Входной тест</b><span>Подскажет, с какой станции начинать.</span></a>
-    <a class="tool" href="#testmaster"><b>Test Master</b><span>357 тестов, более 16 тысяч вопросов: Book 1–4.</span></a>
     <a class="tool" href="#kartochka"><b>Карточки-памятки</b><span>Каждая тема на одной карточке, с фразой для запоминания.</span></a>
     <a class="tool" href="#diktant"><b>Диктант</b><span>Прослушайте предложение и запишите услышанное.</span></a>
     <a class="tool" href="#tahlil"><b>Анализатор предложений</b><span>Напишите предложение на английском, и вся грамматика в нём будет разобрана.</span></a>
@@ -1502,7 +1533,7 @@ function home(){
   LINES.forEach(ln=>{
     const ls=LESSONS.filter(l=>l.line===ln.id),dn=ls.filter(l=>P.done[l.id]).length;
     h+=`<div class="line" style="--lc:${ln.c}"><div class="line-h"><span class="badge">${ln.n}</span><b>${ln.t}</b><small>${dn} / ${ls.length} станция</small></div><div class="sts">`+
-      ls.map(l=>`<a class="st${P.done[l.id]?" done":""}" href="#dars-${l.id}">${l.t}<small>${P.done[l.id]?"★".repeat(stars(P.done[l.id]))+" "+P.done[l.id]+"%":l.s}</small></a>`).join("")+`</div></div>`;
+      ls.map(l=>`<a class="st${P.done[l.id]?" done":""}" href="#dars-${l.id}">${l.t}<small>${P.done[l.id]?"★".repeat(stars(P.done[l.id]))+" "+P.done[l.id]+"%":l.s}</small>${tmBadge(l.id)}</a>`).join("")+`</div></div>`;
   });
   app.innerHTML=h+`</section>`;
   let k=1;const v=VERBS[0];
@@ -1512,10 +1543,24 @@ function home(){
 }
 
 /* ---------- lesson ---------- */
+const tmBest=k=>P.best[k];
 function tmMore(id){
   const l=TMAP[id];if(!l)return "";
-  return `<section class="blk tm-more"><h2>Дополнительные тесты по этой теме</h2><p class="cap">Из коллекции Test Master: каждый ответ проверяется сразу.</p><div class="chips">${l.map(x=>`<a class="chip tm-lk" href="#testmaster/${x[0]}">${x[1]}</a>`).join("")}</div></section>`;
+  return `<section class="blk tm-more"><h2>Теперь проверьте себя</h2><p class="cap">Тесты Test Master по этой теме: каждый ответ проверяется сразу, лучший результат сохраняется.</p><div class="tm-rows">${l.map(x=>{const b=tmBest(x[2]);return `<a class="tm-row" href="#testmaster/${x[0]}"><span>${x[1]}</span><em class="${b!=null?"has":""}">${b!=null?b+"%":"Начать"}</em></a>`}).join("")}</div></section>`;
 }
+const tmLessons=(()=>{const r={};for(const l in TMAP)TMAP[l].forEach(x=>{(r[x[0]]=r[x[0]]||[]).push(l)});return r})();
+const tmRx=Object.fromEntries(Object.entries(TMRX).map(([l,r])=>[l,new RegExp(r,"i")]));
+const tmTxt=q=>q[2]===0?(q[1]+" | "+q[3].join(" | ")+" |").toLowerCase():"";
+function tmTheory(idx,wrong){
+  const own=tmLessons[idx]||[],cnt={};
+  (wrong||[]).forEach(([q])=>{const tx=tmTxt(q);if(!tx)return;
+    const pool=own.length&&own.length<=6?own:Object.keys(tmRx);
+    const m=pool.find(l=>tmRx[l].test(tx));if(m)cnt[m]=(cnt[m]||0)+1});
+  let ls=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  if(!ls.length)ls=own;
+  return ls.slice(0,3).filter(l=>byId[l]);
+}
+const tmTheoryHtml=(ls,label)=>ls.length?`<p class="tm-th"><b>${label}</b> ${ls.map(l=>`<a href="#dars-${l}">${byId[l].t}</a>`).join(", ")}</p>`:"";
 function lesson(id){
   const L=byId[id],ln=lineOf[L.line],idx=LESSONS.indexOf(L),T=L.tk&&tense[L.tk];
   const inLine=LESSONS.filter(l=>l.line===L.line),forms=L.f&&Object.values(L.f).some(v=>v.includes("n:"));
@@ -1915,7 +1960,7 @@ const tmKey=t=>["tm",t.b+1,t.p||"",t.l||"",t.t].join("|");
 function testmaster(arg){
   const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
   const gapify=s=>esc(s).replace(/_{2,}\s*\(?\d*\)?\s*_*/g,'<span class="gap"></span>');
-  let cur=+(sessionStorage.getItem("tmBook")||0);
+  let cur=+(sessionStorage.getItem("tmBook")||0),openK=null;
   const load=()=>{
     app.innerHTML=`<section class="page"><h1>Test Master</h1><p class="lead">Testlar yuklanmoqda…</p></section>`;
     const bad=m=>{app.innerHTML=`<section class="page"><h1>Test Master</h1><div class="card"><p>${m}</p><button class="btn pri" id="rt" type="button">Qayta urinish</button></div></section>`;$("#rt").onclick=load};
@@ -1924,23 +1969,55 @@ function testmaster(arg){
     fetch("testmaster.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TM=d;if(location.hash.startsWith("#testmaster"))go()})
       .catch(()=>bad(location.protocol==="file:"?"Файл тестов нельзя открыть через <code>file://</code>. Откройте сайт в браузере через интернет (eduhakimov.github.io/grammatika-metro) или на локальном сервере.":"Не удалось загрузить тесты. Проверьте интернет и попробуйте снова."));
   };
-  const menu=()=>{
+  const bestOfT=t=>P.best[tmKey(t)];
+  const stBest=ix=>{const bs=ix.map(i=>bestOfT(TM.tests[i])).filter(b=>b!=null);return [bs.length,bs.length?Math.max(...bs):null]};
+  const TABS=[["g","Grammatika","По урокам Metro"],["v","Темы лексики","Линии по темам"],["x","Уровни и экзамен","Смешанные, Use of English, чтение"],["b","Kitoblar","По книгам Book 1–4"]];
+  const panel=(o)=>`<div class="tm-pn">${o.les?`<p class="tm-th"><b>Nazariya:</b> <a href="#dars-${o.les}">${byId[o.les].t}</a></p>`:""}<div class="tm-rows">${o.ix.map(i=>{const t=TM.tests[i],b=bestOfT(t);return `<a class="tm-row" href="#testmaster/${i}"><span>${esc(t.t)} <small>${t.q.length} вопросов</small></span><em class="${b!=null?"has":""}">${b!=null?b+"%":"Начать"}</em></a>`}).join("")}</div></div>`;
+  const lineHtml=(id,n,t,c,sts)=>{
+    const o=sts.find(s=>openK===id+"|"+s.k);
+    return `<div class="line" style="--lc:${c}"><div class="line-h"><span class="badge">${n}</span><b>${t}</b><small>${sts.length} станция</small></div><div class="sts">${sts.map(s=>{const b=stBest(s.ix)[1];return `<button class="st tm-st${o===s?" on":""}" type="button" data-k="${id}|${s.k}">${s.t}<small>${s.ix.length} тестов${b!=null?" · "+b+"%":""}</small></button>`}).join("")}</div>${o?panel(o):""}</div>`;
+  };
+  const linesFor=tab=>{
+    let h="";
+    if(tab==="g")LINES.forEach(ln=>{const sts=LESSONS.filter(l=>l.line===ln.id&&TMAP[l.id]).map(l=>({k:l.id,t:l.t,ix:TMAP[l.id].map(x=>x[0]),les:l.id}));if(sts.length)h+=lineHtml("g"+ln.id,ln.n,ln.t,ln.c,sts)});
+    TMTOP.filter(l=>l.tab===tab).forEach(l=>h+=lineHtml(l.id,l.n,l.t,l.c,l.st.map((x,j)=>({k:j,t:x[0],ix:x[1]}))));
+    return h;
+  };
+  const booksHtml=()=>{
     const ts=TM.tests.filter(t=>t.b===cur),groups={};
     ts.forEach(t=>{const g=[t.l,t.p&&"Qism "+t.p].filter(Boolean).join(" · ")||"Testlar";(groups[g]=groups[g]||[]).push(t)});
-    const bestOf=t=>P.best[tmKey(t)];
-    const all=TM.tests.length,doneN=TM.tests.filter(t=>bestOf(t)!=null).length;
+    return `<div class="tm-bk">${TM.books.map((b,i)=>`<button class="chip tm-bkb${i===cur?" on":""}" type="button" data-b="${i}">${b} · ${TM.tests.filter(t=>t.b===i).length}</button>`).join("")}</div>`+
+    Object.keys(groups).map(g=>`<div class="card tm-grp"><h2>${g}</h2><div class="tm-grid">${groups[g].map(t=>{const b=bestOfT(t);return `<button class="tm-t${b!=null?" has":""}${b>=80?" top":""}" type="button" data-i="${TM.tests.indexOf(t)}"><b>${esc(t.t.replace(/^(ELEMENTARY|PRE-INTERMEDIATE|INTERMEDIATE) /,""))}</b><span>${t.q.length} вопросов</span><em>${b!=null?b+"%":"—"}</em></button>`}).join("")}</div></div>`).join("");
+  };
+  let query="";
+  const menu=()=>{
+    const all=TM.tests.length,doneN=TM.tests.filter(t=>bestOfT(t)!=null).length;
+    let tab=sessionStorage.getItem("tmTab")||"g";
+    const paint=()=>{
+      const box=$("#tmc");
+      if(query.trim()){
+        const qq=query.trim().toLowerCase(),r=TM.tests.map((t,i)=>[t,i]).filter(([t])=>(t.t+" "+TM.books[t.b]+" "+(t.l||"")).toLowerCase().includes(qq));
+        box.innerHTML=`<p class="qhint">${r.length} тестов найдено${r.length>60?" (dastlabki 60 tasi)":""}</p><div class="tm-rows">${r.slice(0,60).map(([t,i])=>{const b=bestOfT(t);return `<a class="tm-row" href="#testmaster/${i}"><span>${esc(t.t)} <small>${TM.books[t.b]} · ${t.q.length} вопросов</small></span><em class="${b!=null?"has":""}">${b!=null?b+"%":"Начать"}</em></a>`}).join("")}</div>`;
+        return;
+      }
+      box.innerHTML=tab==="b"?booksHtml():linesFor(tab);
+      $$(".tm-st",box).forEach(b=>b.onclick=()=>{openK=openK===b.dataset.k?null:b.dataset.k;paint()});
+      $$(".tm-bkb",box).forEach(b=>b.onclick=()=>{cur=+b.dataset.b;sessionStorage.setItem("tmBook",cur);paint()});
+      $$(".tm-t",box).forEach(b=>b.onclick=()=>run(TM.tests[+b.dataset.i]));
+    };
     app.innerHTML=`<section class="page"><h1>Test Master</h1>
-    <p class="lead">Тесты по грамматике английского языка. Выберите книгу и тест: каждый ответ проверяется сразу, лучший результат сохраняется.</p>
+    <p class="lead">Тесты собраны по темам: грамматика связана с уроками Metro, лексика — с тематическими линиями. Выберите станцию и тест, ответы проверяются сразу.</p>
     <p class="qhint"><b>${all}</b> тестов · <b>${TM.tests.reduce((a,t)=>a+t.q.length,0).toLocaleString("en")}</b> вопросов · Пройдено: <b>${doneN} / ${all}</b></p>
-    <div class="tm-tabs">${TM.books.map((b,i)=>{const ts=TM.tests.filter(t=>t.b===i),dn=ts.filter(t=>bestOf(t)!=null).length;return `<button class="card mode tm-tab${i===cur?" on":""}" type="button" data-b="${i}"><b>${b}</b><span>${ts.length} test, ${ts.reduce((a,t)=>a+t.q.length,0).toLocaleString("en")} вопросов</span><em>${dn?"Пройдено: "+dn+" / "+ts.length:"Ещё не пройдено"}</em></button>`}).join("")}</div>
-    ${Object.keys(groups).map(g=>`<div class="card tm-grp"><h2>${g}</h2><div class="tm-grid">${groups[g].map(t=>{const b=bestOf(t);return `<button class="tm-t${b!=null?" has":""}${b>=80?" top":""}" type="button" data-i="${TM.tests.indexOf(t)}"><b>${esc(t.t.replace(/^(ELEMENTARY|PRE-INTERMEDIATE|INTERMEDIATE) /,""))}</b><span>${t.q.length} вопросов</span><em>${b!=null?b+"%":"—"}</em></button>`}).join("")}</div></div>`).join("")}
-    </section>`;
-    $$(".tm-tab").forEach(b=>b.onclick=()=>{cur=+b.dataset.b;sessionStorage.setItem("tmBook",cur);menu();window.scrollTo(0,0)});
-    $$(".tm-t").forEach(b=>b.onclick=()=>run(TM.tests[+b.dataset.i]));
+    <input class="tm-search" id="tms" type="search" placeholder="Test qidirish: modals, conditionals, family…" autocomplete="off" aria-label="Test qidirish">
+    <div class="tm-tabs">${TABS.map(t=>`<button class="card mode tm-tab${t[0]===tab?" on":""}" type="button" data-t="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join("")}</div>
+    <div id="tmc"></div></section>`;
+    $("#tms").value=query;$("#tms").oninput=e=>{query=e.target.value;paint()};
+    $$(".tm-tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;sessionStorage.setItem("tmTab",tab);openK=null;query="";$("#tms").value="";$$(".tm-tab").forEach(x=>x.classList.toggle("on",x===b));paint()});
+    paint();
   };
   const run=t=>{
     let i=0,sc=0;const wrong=[];
-    app.innerHTML=`<section class="page" style="max-width:760px;margin:0 auto"><a class="back" href="#testmaster" id="bk">← ${TM.books[t.b]}</a><h1>${esc(t.t)}</h1><div class="card" id="tmz"></div></section>`;
+    app.innerHTML=`<section class="page" style="max-width:760px;margin:0 auto"><a class="back" href="#testmaster" id="bk">← ${TM.books[t.b]}</a><h1>${esc(t.t)}</h1>${tmTheoryHtml(tmTheory(TM.tests.indexOf(t)),"Теория:")}<div class="card" id="tmz"></div></section>`;
     $("#bk").onclick=e=>{e.preventDefault();history.replaceState(null,"","#testmaster");cur=t.b;menu()};
     const host=$("#tmz");
     const passFor=n=>{
@@ -1978,6 +2055,7 @@ function testmaster(arg){
       const p=Math.round(sc/t.q.length*100),key=tmKey(t),old=P.best[key];P.best[key]=Math.max(old||0,p);save();
       host.innerHTML=`<div class="res"><div class="big">${p}%</div><p>${sc} / ${t.q.length} правильных ответов.${old!=null&&old>p?` Eng yaxshi natijangiz: ${old}%.`:p>(old||0)?" Yangi eng yaxshi natija!":""}</p>
       ${wrong.length?`<details class="tm-wr"><summary>Xato javoblar (${wrong.length})</summary>${wrong.map(([q,m])=>{const o=q[2]===1?q[4]:q[3][q[4]];return `<div class="tm-w"><p>${q[1]?gapify(q[1]):q[0]+"-й пропуск"}</p><span class="bad">${esc(m||"—")}</span> → <code>${esc(o)}</code></div>`}).join("")}</details>`:""}
+      ${wrong.length?tmTheoryHtml(tmTheory(TM.tests.indexOf(t),wrong),"Повторите теорию:"):""}
       <div class="hero-act"><button class="btn pri" id="ag" type="button">Пройти заново</button><button class="btn" id="mn" type="button">Список тестов</button></div></div>`;
       $("#ag").onclick=()=>run(t);$("#mn").onclick=()=>{cur=t.b;menu()};
     };

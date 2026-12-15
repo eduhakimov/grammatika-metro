@@ -1724,6 +1724,21 @@
 "</b> savol · Ishlangan: <b>": "</b> вопросов · Пройдено: <b>",
 "</b> test · <b>": "</b> тестов · <b>",
 "357 ta test, 16 mingdan ortiq savol: Book 1–4.": "357 тестов, более 16 тысяч вопросов: Book 1–4.",
-"Shu mavzu bo'yicha qo'shimcha testlar": "Дополнительные тесты по этой теме",
-"Test Master to'plamidan: har bir javob darhol tekshiriladi.": "Из коллекции Test Master: каждый ответ проверяется сразу."
+"Nazariyani o'rgan, darrov test yech.": "Изучи теорию и сразу решай тест.",
+"Har bir bekatning oxirida shu mavzuning testlari turadi. Xato qilsangiz, qaysi darsni takrorlash kerakligi ko'rsatiladi.": "В конце каждой станции — тесты по этой теме. Если ошибётесь, мы подскажем, какой урок повторить.",
+"Testlarni ochish": "Открыть тесты",
+"siz yechgan": "вы решили",
+"Endi tekshiring": "Теперь проверьте себя",
+"Shu mavzuning Test Master testlari: har bir javob darhol tekshiriladi, eng yaxshi natija saqlanadi.": "Тесты Test Master по этой теме: каждый ответ проверяется сразу, лучший результат сохраняется.",
+"Nazariya:": "Теория:",
+"Nazariyani takrorlash:": "Повторите теорию:",
+"Test: ": "Тест: ",
+"Metro darslari bo'yicha": "По урокам Metro",
+"Lug'at mavzulari": "Темы лексики",
+"Mavzu bo'yicha yo'nalishlar": "Линии по темам",
+"Daraja va imtihon": "Уровни и экзамен",
+"Aralash, Use of English, o'qish": "Смешанные, Use of English, чтение",
+"Book 1–4 bo'yicha": "По книгам Book 1–4",
+"ta test topildi": "тестов найдено",
+"Testlar mavzu bo'yicha yig'ilgan: grammatika Metro darslariga, lug'at esa mavzu yo'nalishlariga bog'langan. Bekatni bosing, testni tanlang, javoblar darhol tekshiriladi.": "Тесты собраны по темам: грамматика связана с уроками Metro, лексика — с тематическими линиями. Выберите станцию и тест, ответы проверяются сразу."
 }

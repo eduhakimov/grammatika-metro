@@ -369,6 +369,18 @@ function kirish(){
 }
 
 /* ---------- home ---------- */
+function tmBadge(id){
+  const l=TMAP[id];if(!l)return "";
+  const bs=l.map(x=>tmBest(x[2])).filter(b=>b!=null);
+  return `<small class="st-tm${bs.length?" has":""}">Test: ${bs.length?Math.max(...bs)+"% · ":""}${bs.length}/${l.length}</small>`;
+}
+function tmBanner(){
+  const done=Object.keys(P.best).filter(k=>k.startsWith("tm|")).length;
+  return `<section class="tm-ban"><div class="tm-ban-t"><p class="eyebrow">Test Master</p><h2>Nazariyani o'rgan, darrov test yech.</h2>
+    <p class="lead">Har bir bekatning oxirida shu mavzuning testlari turadi. Xato qilsangiz, qaysi darsni takrorlash kerakligi ko'rsatiladi.</p>
+    <div class="hero-act"><a class="btn pri" href="#testmaster">Testlarni ochish</a></div></div>
+    <div class="tm-ban-s"><div><b>${TMSTAT.t}</b><span>test</span></div><div><b>${TMSTAT.q.toLocaleString("en")}</b><span>savol</span></div><div><b>${done}</b><span>siz yechgan</span></div></div></section>`;
+}
 function home(){
   const d=doneCount(),next=(!d&&byId[P.start])||LESSONS.find(l=>!P.done[l.id])||LESSONS[0];
   let h=`<section class="hero"><div class="hero-t">
@@ -382,10 +394,10 @@ function home(){
     <div id="bw"></div>
     <div class="legend">${LEG}</div>
   </div></section>
+  ${tmBanner()}
   <section class="tools">
     <a class="tool" href="#takror"><b>Takror</b><span>Oraliqli takrorlash, xatolar daftari va aralash mashq.</span></a>
     <a class="tool" href="#kirish"><b>Kirish testi</b><span>Qaysi bekatdan boshlashni aniqlab beradi.</span></a>
-    <a class="tool" href="#testmaster"><b>Test Master</b><span>357 ta test, 16 mingdan ortiq savol: Book 1–4.</span></a>
     <a class="tool" href="#kartochka"><b>Eslatma kartochkalar</b><span>Har bir mavzu bitta kartochkada, eslab qolish iborasi bilan.</span></a>
     <a class="tool" href="#diktant"><b>Diktant</b><span>Gapni tinglang va eshitganingizni yozing.</span></a>
     <a class="tool" href="#tahlil"><b>Gap tahlilchisi</b><span>Inglizcha gap yozing, undagi butun grammatika ajratib ko'rsatiladi.</span></a>
@@ -398,7 +410,7 @@ function home(){
   LINES.forEach(ln=>{
     const ls=LESSONS.filter(l=>l.line===ln.id),dn=ls.filter(l=>P.done[l.id]).length;
     h+=`<div class="line" style="--lc:${ln.c}"><div class="line-h"><span class="badge">${ln.n}</span><b>${ln.t}</b><small>${dn} / ${ls.length} bekat</small></div><div class="sts">`+
-      ls.map(l=>`<a class="st${P.done[l.id]?" done":""}" href="#dars-${l.id}">${l.t}<small>${P.done[l.id]?"★".repeat(stars(P.done[l.id]))+" "+P.done[l.id]+"%":l.s}</small></a>`).join("")+`</div></div>`;
+      ls.map(l=>`<a class="st${P.done[l.id]?" done":""}" href="#dars-${l.id}">${l.t}<small>${P.done[l.id]?"★".repeat(stars(P.done[l.id]))+" "+P.done[l.id]+"%":l.s}</small>${tmBadge(l.id)}</a>`).join("")+`</div></div>`;
   });
   app.innerHTML=h+`</section>`;
   let k=1;const v=VERBS[0];
@@ -408,10 +420,24 @@ function home(){
 }
 
 /* ---------- lesson ---------- */
+const tmBest=k=>P.best[k];
 function tmMore(id){
   const l=TMAP[id];if(!l)return "";
-  return `<section class="blk tm-more"><h2>Shu mavzu bo'yicha qo'shimcha testlar</h2><p class="cap">Test Master to'plamidan: har bir javob darhol tekshiriladi.</p><div class="chips">${l.map(x=>`<a class="chip tm-lk" href="#testmaster/${x[0]}">${x[1]}</a>`).join("")}</div></section>`;
+  return `<section class="blk tm-more"><h2>Endi tekshiring</h2><p class="cap">Shu mavzuning Test Master testlari: har bir javob darhol tekshiriladi, eng yaxshi natija saqlanadi.</p><div class="tm-rows">${l.map(x=>{const b=tmBest(x[2]);return `<a class="tm-row" href="#testmaster/${x[0]}"><span>${x[1]}</span><em class="${b!=null?"has":""}">${b!=null?b+"%":"Boshlash"}</em></a>`}).join("")}</div></section>`;
 }
+const tmLessons=(()=>{const r={};for(const l in TMAP)TMAP[l].forEach(x=>{(r[x[0]]=r[x[0]]||[]).push(l)});return r})();
+const tmRx=Object.fromEntries(Object.entries(TMRX).map(([l,r])=>[l,new RegExp(r,"i")]));
+const tmTxt=q=>q[2]===0?(q[1]+" | "+q[3].join(" | ")+" |").toLowerCase():"";
+function tmTheory(idx,wrong){
+  const own=tmLessons[idx]||[],cnt={};
+  (wrong||[]).forEach(([q])=>{const tx=tmTxt(q);if(!tx)return;
+    const pool=own.length&&own.length<=6?own:Object.keys(tmRx);
+    const m=pool.find(l=>tmRx[l].test(tx));if(m)cnt[m]=(cnt[m]||0)+1});
+  let ls=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  if(!ls.length)ls=own;
+  return ls.slice(0,3).filter(l=>byId[l]);
+}
+const tmTheoryHtml=(ls,label)=>ls.length?`<p class="tm-th"><b>${label}</b> ${ls.map(l=>`<a href="#dars-${l}">${byId[l].t}</a>`).join(", ")}</p>`:"";
 function lesson(id){
   const L=byId[id],ln=lineOf[L.line],idx=LESSONS.indexOf(L),T=L.tk&&tense[L.tk];
   const inLine=LESSONS.filter(l=>l.line===L.line),forms=L.f&&Object.values(L.f).some(v=>v.includes("n:"));
@@ -811,7 +837,7 @@ const tmKey=t=>["tm",t.b+1,t.p||"",t.l||"",t.t].join("|");
 function testmaster(arg){
   const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
   const gapify=s=>esc(s).replace(/_{2,}\s*\(?\d*\)?\s*_*/g,'<span class="gap"></span>');
-  let cur=+(sessionStorage.getItem("tmBook")||0);
+  let cur=+(sessionStorage.getItem("tmBook")||0),openK=null;
   const load=()=>{
     app.innerHTML=`<section class="page"><h1>Test Master</h1><p class="lead">Testlar yuklanmoqda…</p></section>`;
     const bad=m=>{app.innerHTML=`<section class="page"><h1>Test Master</h1><div class="card"><p>${m}</p><button class="btn pri" id="rt" type="button">Qayta urinish</button></div></section>`;$("#rt").onclick=load};
@@ -820,23 +846,55 @@ function testmaster(arg){
     fetch("testmaster.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TM=d;if(location.hash.startsWith("#testmaster"))go()})
       .catch(()=>bad(location.protocol==="file:"?"Testlar faylini <code>file://</code> orqali ochib bo'lmaydi. Saytni brauzerda internet orqali (eduhakimov.github.io/grammatika-metro) yoki mahalliy serverda oching.":"Testlarni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."));
   };
-  const menu=()=>{
+  const bestOfT=t=>P.best[tmKey(t)];
+  const stBest=ix=>{const bs=ix.map(i=>bestOfT(TM.tests[i])).filter(b=>b!=null);return [bs.length,bs.length?Math.max(...bs):null]};
+  const TABS=[["g","Grammatika","Metro darslari bo'yicha"],["v","Lug'at mavzulari","Mavzu bo'yicha yo'nalishlar"],["x","Daraja va imtihon","Aralash, Use of English, o'qish"],["b","Kitoblar","Book 1–4 bo'yicha"]];
+  const panel=(o)=>`<div class="tm-pn">${o.les?`<p class="tm-th"><b>Nazariya:</b> <a href="#dars-${o.les}">${byId[o.les].t}</a></p>`:""}<div class="tm-rows">${o.ix.map(i=>{const t=TM.tests[i],b=bestOfT(t);return `<a class="tm-row" href="#testmaster/${i}"><span>${esc(t.t)} <small>${t.q.length} savol</small></span><em class="${b!=null?"has":""}">${b!=null?b+"%":"Boshlash"}</em></a>`}).join("")}</div></div>`;
+  const lineHtml=(id,n,t,c,sts)=>{
+    const o=sts.find(s=>openK===id+"|"+s.k);
+    return `<div class="line" style="--lc:${c}"><div class="line-h"><span class="badge">${n}</span><b>${t}</b><small>${sts.length} bekat</small></div><div class="sts">${sts.map(s=>{const b=stBest(s.ix)[1];return `<button class="st tm-st${o===s?" on":""}" type="button" data-k="${id}|${s.k}">${s.t}<small>${s.ix.length} test${b!=null?" · "+b+"%":""}</small></button>`}).join("")}</div>${o?panel(o):""}</div>`;
+  };
+  const linesFor=tab=>{
+    let h="";
+    if(tab==="g")LINES.forEach(ln=>{const sts=LESSONS.filter(l=>l.line===ln.id&&TMAP[l.id]).map(l=>({k:l.id,t:l.t,ix:TMAP[l.id].map(x=>x[0]),les:l.id}));if(sts.length)h+=lineHtml("g"+ln.id,ln.n,ln.t,ln.c,sts)});
+    TMTOP.filter(l=>l.tab===tab).forEach(l=>h+=lineHtml(l.id,l.n,l.t,l.c,l.st.map((x,j)=>({k:j,t:x[0],ix:x[1]}))));
+    return h;
+  };
+  const booksHtml=()=>{
     const ts=TM.tests.filter(t=>t.b===cur),groups={};
     ts.forEach(t=>{const g=[t.l,t.p&&"Qism "+t.p].filter(Boolean).join(" · ")||"Testlar";(groups[g]=groups[g]||[]).push(t)});
-    const bestOf=t=>P.best[tmKey(t)];
-    const all=TM.tests.length,doneN=TM.tests.filter(t=>bestOf(t)!=null).length;
+    return `<div class="tm-bk">${TM.books.map((b,i)=>`<button class="chip tm-bkb${i===cur?" on":""}" type="button" data-b="${i}">${b} · ${TM.tests.filter(t=>t.b===i).length}</button>`).join("")}</div>`+
+    Object.keys(groups).map(g=>`<div class="card tm-grp"><h2>${g}</h2><div class="tm-grid">${groups[g].map(t=>{const b=bestOfT(t);return `<button class="tm-t${b!=null?" has":""}${b>=80?" top":""}" type="button" data-i="${TM.tests.indexOf(t)}"><b>${esc(t.t.replace(/^(ELEMENTARY|PRE-INTERMEDIATE|INTERMEDIATE) /,""))}</b><span>${t.q.length} savol</span><em>${b!=null?b+"%":"—"}</em></button>`}).join("")}</div></div>`).join("");
+  };
+  let query="";
+  const menu=()=>{
+    const all=TM.tests.length,doneN=TM.tests.filter(t=>bestOfT(t)!=null).length;
+    let tab=sessionStorage.getItem("tmTab")||"g";
+    const paint=()=>{
+      const box=$("#tmc");
+      if(query.trim()){
+        const qq=query.trim().toLowerCase(),r=TM.tests.map((t,i)=>[t,i]).filter(([t])=>(t.t+" "+TM.books[t.b]+" "+(t.l||"")).toLowerCase().includes(qq));
+        box.innerHTML=`<p class="qhint">${r.length} ta test topildi${r.length>60?" (dastlabki 60 tasi)":""}</p><div class="tm-rows">${r.slice(0,60).map(([t,i])=>{const b=bestOfT(t);return `<a class="tm-row" href="#testmaster/${i}"><span>${esc(t.t)} <small>${TM.books[t.b]} · ${t.q.length} savol</small></span><em class="${b!=null?"has":""}">${b!=null?b+"%":"Boshlash"}</em></a>`}).join("")}</div>`;
+        return;
+      }
+      box.innerHTML=tab==="b"?booksHtml():linesFor(tab);
+      $$(".tm-st",box).forEach(b=>b.onclick=()=>{openK=openK===b.dataset.k?null:b.dataset.k;paint()});
+      $$(".tm-bkb",box).forEach(b=>b.onclick=()=>{cur=+b.dataset.b;sessionStorage.setItem("tmBook",cur);paint()});
+      $$(".tm-t",box).forEach(b=>b.onclick=()=>run(TM.tests[+b.dataset.i]));
+    };
     app.innerHTML=`<section class="page"><h1>Test Master</h1>
-    <p class="lead">Ingliz tili grammatikasi testlari. Kitob va testni tanlang: har bir javob darhol tekshiriladi, eng yaxshi natija saqlanadi.</p>
+    <p class="lead">Testlar mavzu bo'yicha yig'ilgan: grammatika Metro darslariga, lug'at esa mavzu yo'nalishlariga bog'langan. Bekatni bosing, testni tanlang, javoblar darhol tekshiriladi.</p>
     <p class="qhint"><b>${all}</b> test · <b>${TM.tests.reduce((a,t)=>a+t.q.length,0).toLocaleString("en")}</b> savol · Ishlangan: <b>${doneN} / ${all}</b></p>
-    <div class="tm-tabs">${TM.books.map((b,i)=>{const ts=TM.tests.filter(t=>t.b===i),dn=ts.filter(t=>bestOf(t)!=null).length;return `<button class="card mode tm-tab${i===cur?" on":""}" type="button" data-b="${i}"><b>${b}</b><span>${ts.length} test, ${ts.reduce((a,t)=>a+t.q.length,0).toLocaleString("en")} savol</span><em>${dn?"Ishlangan: "+dn+" / "+ts.length:"Hali ishlanmagan"}</em></button>`}).join("")}</div>
-    ${Object.keys(groups).map(g=>`<div class="card tm-grp"><h2>${g}</h2><div class="tm-grid">${groups[g].map(t=>{const b=bestOf(t);return `<button class="tm-t${b!=null?" has":""}${b>=80?" top":""}" type="button" data-i="${TM.tests.indexOf(t)}"><b>${esc(t.t.replace(/^(ELEMENTARY|PRE-INTERMEDIATE|INTERMEDIATE) /,""))}</b><span>${t.q.length} savol</span><em>${b!=null?b+"%":"—"}</em></button>`}).join("")}</div></div>`).join("")}
-    </section>`;
-    $$(".tm-tab").forEach(b=>b.onclick=()=>{cur=+b.dataset.b;sessionStorage.setItem("tmBook",cur);menu();window.scrollTo(0,0)});
-    $$(".tm-t").forEach(b=>b.onclick=()=>run(TM.tests[+b.dataset.i]));
+    <input class="tm-search" id="tms" type="search" placeholder="Test qidirish: modals, conditionals, family…" autocomplete="off" aria-label="Test qidirish">
+    <div class="tm-tabs">${TABS.map(t=>`<button class="card mode tm-tab${t[0]===tab?" on":""}" type="button" data-t="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join("")}</div>
+    <div id="tmc"></div></section>`;
+    $("#tms").value=query;$("#tms").oninput=e=>{query=e.target.value;paint()};
+    $$(".tm-tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;sessionStorage.setItem("tmTab",tab);openK=null;query="";$("#tms").value="";$$(".tm-tab").forEach(x=>x.classList.toggle("on",x===b));paint()});
+    paint();
   };
   const run=t=>{
     let i=0,sc=0;const wrong=[];
-    app.innerHTML=`<section class="page" style="max-width:760px;margin:0 auto"><a class="back" href="#testmaster" id="bk">← ${TM.books[t.b]}</a><h1>${esc(t.t)}</h1><div class="card" id="tmz"></div></section>`;
+    app.innerHTML=`<section class="page" style="max-width:760px;margin:0 auto"><a class="back" href="#testmaster" id="bk">← ${TM.books[t.b]}</a><h1>${esc(t.t)}</h1>${tmTheoryHtml(tmTheory(TM.tests.indexOf(t)),"Nazariya:")}<div class="card" id="tmz"></div></section>`;
     $("#bk").onclick=e=>{e.preventDefault();history.replaceState(null,"","#testmaster");cur=t.b;menu()};
     const host=$("#tmz");
     const passFor=n=>{
@@ -874,6 +932,7 @@ function testmaster(arg){
       const p=Math.round(sc/t.q.length*100),key=tmKey(t),old=P.best[key];P.best[key]=Math.max(old||0,p);save();
       host.innerHTML=`<div class="res"><div class="big">${p}%</div><p>${sc} / ${t.q.length} ta to'g'ri javob.${old!=null&&old>p?` Eng yaxshi natijangiz: ${old}%.`:p>(old||0)?" Yangi eng yaxshi natija!":""}</p>
       ${wrong.length?`<details class="tm-wr"><summary>Xato javoblar (${wrong.length})</summary>${wrong.map(([q,m])=>{const o=q[2]===1?q[4]:q[3][q[4]];return `<div class="tm-w"><p>${q[1]?gapify(q[1]):q[0]+"-bo'sh joy"}</p><span class="bad">${esc(m||"—")}</span> → <code>${esc(o)}</code></div>`}).join("")}</details>`:""}
+      ${wrong.length?tmTheoryHtml(tmTheory(TM.tests.indexOf(t),wrong),"Nazariyani takrorlash:"):""}
       <div class="hero-act"><button class="btn pri" id="ag" type="button">Qayta ishlash</button><button class="btn" id="mn" type="button">Testlar ro'yxati</button></div></div>`;
       $("#ag").onclick=()=>run(t);$("#mn").onclick=()=>{cur=t.b;menu()};
     };
