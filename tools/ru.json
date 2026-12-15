@@ -19,7 +19,7 @@
 "yordamchi fe\\'l": "вспомогательный глагол",
 "asosiy fe\\'l": "основной глагол",
 "to\\'ldiruvchi": "дополнение",
-"Tinglash": "Прослушать",
+"Tinglash": "Слушать",
 "Ega": "Подлежащее",
 "O'TMISH": "ПРОШЛОЕ",
 "HOZIR": "НАСТОЯЩЕЕ",
@@ -1740,5 +1740,14 @@
 "Aralash, Use of English, o'qish": "Смешанные, Use of English, чтение",
 "Book 1–4 bo'yicha": "По книгам Book 1–4",
 "ta test topildi": "тестов найдено",
-"Testlar mavzu bo'yicha yig'ilgan: grammatika Metro darslariga, lug'at esa mavzu yo'nalishlariga bog'langan. Bekatni bosing, testni tanlang, javoblar darhol tekshiriladi.": "Тесты собраны по темам: грамматика связана с уроками Metro, лексика — с тематическими линиями. Выберите станцию и тест, ответы проверяются сразу."
+"Testlar mavzu bo'yicha yig'ilgan: grammatika Metro darslariga, lug'at esa mavzu yo'nalishlariga bog'langan. Bekatni bosing, testni tanlang, javoblar darhol tekshiriladi.": "Тесты собраны по темам: грамматика связана с уроками Metro, лексика — с тематическими линиями. Выберите станцию и тест, ответы проверяются сразу.",
+"Yana": "Ещё",
+"Vositalar": "Инструменты",
+"Menyu": "Меню",
+"Asosiy": "Основное",
+"Avto-ovoz: ": "Автоозвучка: ",
+"o'chiq": "выкл",
+"yoqilgan": "вкл",
+"Eshitilmoqda…": "Воспроизведение…",
+"Variantlarni tinglash": "Прослушать варианты"
 }

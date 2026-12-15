@@ -833,7 +833,38 @@ function test(){
 
 /* ---------- Test Master (Lingvix'dan ko'chirilgan grammatika testlari) ---------- */
 let TM=null;
+/* ---- Test Master ovozi (Lingvix lxSay/lxAfterSay mantiqi asosida) ---- */
+const TMS={v:null};
+function tmVoice(){try{const vs=speechSynthesis.getVoices();TMS.v=vs.find(v=>/^en[-_]GB/i.test(v.lang)&&/google|natural|online|daniel|serena|kate|libby|sonia/i.test(v.name))||vs.find(v=>/^en[-_]GB/i.test(v.lang))||vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
+if(canSpeak){tmVoice();speechSynthesis.onvoiceschanged=tmVoice}
+const tmClean=s=>String(s||"").replace(/<[^>]+>/g," ").replace(/\((n|v|adj|adv|phr v|pl)\)/gi,"")
+  .replace(/_{2,}\s*\(?\d*\)?\s*_*/g," , blank , ").replace(/\bsth\b/gi,"something").replace(/\bsb's\b/gi,"somebody's").replace(/\bsb\b/gi,"somebody").replace(/\bswh\b/gi,"somewhere")
+  .replace(/&/g," and ").replace(/…|\.\.\./g," ").replace(/\s*\/\s*/g,", ").replace(/[*#→]/g," ").replace(/[‘’]/g,"'").replace(/\s+/g," ").trim();
+function tmSay(text,rate){
+  const say=tmClean(text);if(!say||!canSpeak)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(say);if(!TMS.v)tmVoice();u.lang=TMS.v?TMS.v.lang:"en-GB";if(TMS.v)u.voice=TMS.v;u.rate=rate||.92;speechSynthesis.speak(u);if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
+}
+function tmWhenIdle(cb,min,cap){
+  const t0=Date.now();(function w(){const busy=canSpeak&&(speechSynthesis.speaking||speechSynthesis.pending);
+    if(Date.now()-t0>(cap||20000)||(!busy&&Date.now()-t0>=(min||0)))setTimeout(cb,busy?0:250);else setTimeout(w,120)})();
+}
+const BLK=/_{2,}\s*\(?\d*\)?\s*_*/g;
+function tmQText(t,q){
+  if(q[1])return q[1];
+  const p=(t.x||[]).find(x=>x[1].includes(q[0]));if(!p)return "";
+  const s=p[0].split(/(?<=[.!?])\s+/).find(x=>new RegExp("__\\(?"+q[0]+"\\)?__").test(x));return s||"";
+}
+function tmFull(t,q){
+  const ans=q[2]===1?String(q[4]).split("/")[0].trim():q[3][q[4]];
+  const st=tmQText(t,q);if(!st)return ans;
+  const n=(st.match(BLK)||[]).length;if(!n)return st+". "+ans;
+  if(!q[1]){const re=new RegExp("__\\(?"+q[0]+"\\)?__");return st.replace(re," "+ans+" ").replace(BLK," ... ").replace(/\s+/g," ").trim()}
+  const ps=ans.split(/\s*\/\s*/);let k=0;
+  return st.replace(BLK,()=>" "+(n===1?ans:(ps.length===n?ps[k++]:(k++===0?ans:"")))+" ").replace(/\s+/g," ").replace(/\s+([.,?!])/g,"$1").trim();
+}
 const tmKey=t=>["tm",t.b+1,t.p||"",t.l||"",t.t].join("|");
+const tmAtt=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const tmSpk=t=>canSpeak?`<button class="spk tm-spk" type="button" data-tms="${tmAtt(t)}" aria-label="Tinglash">${SPK}</button>`:"";
 function testmaster(arg){
   const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
   const gapify=s=>esc(s).replace(/_{2,}\s*\(?\d*\)?\s*_*/g,'<span class="gap"></span>');
@@ -894,25 +925,30 @@ function testmaster(arg){
   };
   const run=t=>{
     let i=0,sc=0;const wrong=[];
-    app.innerHTML=`<section class="page" style="max-width:760px;margin:0 auto"><a class="back" href="#testmaster" id="bk">← ${TM.books[t.b]}</a><h1>${esc(t.t)}</h1>${tmTheoryHtml(tmTheory(TM.tests.indexOf(t)),"Nazariya:")}<div class="card" id="tmz"></div></section>`;
+    app.innerHTML=`<section class="page" style="max-width:760px;margin:0 auto"><a class="back" href="#testmaster" id="bk">← ${TM.books[t.b]}</a><h1>${esc(t.t)}</h1>${tmTheoryHtml(tmTheory(TM.tests.indexOf(t)),"Nazariya:")}${canSpeak?`<button class="chip tm-auto" id="tma" type="button"></button>`:""}<div class="card" id="tmz"></div></section>`;
     $("#bk").onclick=e=>{e.preventDefault();history.replaceState(null,"","#testmaster");cur=t.b;menu()};
     const host=$("#tmz");
+    const autoLbl=()=>{const b=$("#tma");if(b)b.textContent="Avto-ovoz: "+(P.tmAuto===false?"o'chiq":"yoqilgan")};
+    if($("#tma")){autoLbl();$("#tma").onclick=()=>{P.tmAuto=P.tmAuto===false;save();autoLbl()}}
+    host.addEventListener("click",e=>{const b=e.target.closest("[data-tms]");if(b){e.stopPropagation();tmSay(b.dataset.tms)}});
     const passFor=n=>{
       if(!t.x)return "";const p=t.x.find(x=>x[1].includes(n));if(!p)return "";
-      return `<div class="tm-pass">${esc(p[0]).replace(/__\((\d+)\)__/g,(m,k)=>`<span class="tm-bl${+k===n?" cur":""}">${k}</span>`)}</div>`;
+      return `<div class="tm-pass">${tmSpk(p[0])}${esc(p[0]).replace(/__\((\d+)\)__/g,(m,k)=>`<span class="tm-bl${+k===n?" cur":""}">${k}</span>`)}</div>`;
     };
     const fin=(ok,right,mine)=>{
       if(ok)sc++;else wrong.push([t.q[i],mine]);
-      $(".qz-fb",host).innerHTML=`<div class="fb ${ok?"ok":"bad"} anf"><b>${ok?"To'g'ri!":"Xato"}</b>${ok?"":`<span>To'g'ri javob: <code>${esc(right)}</code></span>`}</div><button class="btn pri" id="nx" type="button" style="margin-top:12px">${i+1<t.q.length?"Keyingisi":"Natijani ko'rish"}</button>`;
-      const b=$("#nx",host);b.onclick=()=>{i++;show()};b.focus({preventScroll:true});
+      const qq=t.q[i],full=tmFull(t,qq),auto=canSpeak&&P.tmAuto!==false&&tmClean(full);
+      $(".qz-fb",host).innerHTML=`<div class="fb ${ok?"ok":"bad"} anf"><b>${ok?"To'g'ri!":"Xato"}</b>${ok?"":`<span>To'g'ri javob: <code>${esc(right)}</code></span>`}</div><div class="tm-nxr"><button class="btn pri" id="nx" type="button"${auto?" disabled":""}>${i+1<t.q.length?"Keyingisi":"Natijani ko'rish"}</button>${tmSpk(full)}</div>`;
+      const b=$("#nx",host);b.onclick=()=>{i++;show()};
+      if(auto){tmSay(full);const lb=b.textContent;b.textContent="Eshitilmoqda…";tmWhenIdle(()=>{b.disabled=false;b.textContent=lb;b.focus({preventScroll:true})},500,4000+full.length*110)}else b.focus({preventScroll:true});
     };
     const show=()=>{
       if(i>=t.q.length)return end();
       const [n,stem,k,op,an]=t.q[i];
       let h=`<div class="qz"><div class="qz-top"><span>${i+1} / ${t.q.length}</span><div class="bar"><i style="width:${i/t.q.length*100}%"></i></div></div>${passFor(n)}`;
-      h+=`<p class="qq">${stem?gapify(stem):`<span class="tm-no">${n}-bo'sh joy</span>`}</p>`;
-      if(k===0)h+=`<div class="opts">${op.map((o,j)=>`<button class="opt" type="button" data-j="${j}"><span class="tm-l">${String.fromCharCode(65+j)}</span>${esc(o)}</button>`).join("")}</div>`;
-      else if(k===2)h+=`<form class="inrow" id="inf"><select id="ans" aria-label="Javob"><option value="">Variantni tanlang…</option>${op.map((o,j)=>`<option value="${j}">${String.fromCharCode(65+j)}. ${esc(o)}</option>`).join("")}</select><button class="btn pri">Tekshirish</button></form>`;
+      h+=`<div class="tm-qr"><p class="qq">${stem?gapify(stem):`<span class="tm-no">${n}-bo'sh joy</span>`}</p>${tmSpk(tmQText(t,t.q[i]))}</div>`;
+      if(k===0)h+=`<div class="opts">${op.map((o,j)=>`<div class="tm-or"><button class="opt" type="button" data-j="${j}"><span class="tm-l">${String.fromCharCode(65+j)}</span>${esc(o)}</button>${tmSpk(o)}</div>`).join("")}</div>`;
+      else if(k===2)h+=`<div class="tm-oh">${tmSpk(op.join(", "))}<span class="qhint">Variantlarni tinglash</span></div><form class="inrow" id="inf"><select id="ans" aria-label="Javob"><option value="">Variantni tanlang…</option>${op.map((o,j)=>`<option value="${j}">${String.fromCharCode(65+j)}. ${esc(o)}</option>`).join("")}</select><button class="btn pri">Tekshirish</button></form>`;
       else h+=`<p class="qhint">Bo'sh joyga mos so'zni yozing.</p><form class="inrow" id="inf"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Javob"><button class="btn pri">Tekshirish</button></form>`;
       host.innerHTML=h+`<div class="qz-fb"></div></div>`;
       if(k===0)$$(".opt",host).forEach(b=>b.onclick=()=>{
@@ -964,7 +1000,14 @@ function fellar(){
 }
 
 /* ---------- router ---------- */
-function count(){$("#count").textContent=doneCount()+" / "+LESSONS.length+" bekat";const n=dueKeys().length,b=$("#nb");if(b){b.textContent=n||"";b.hidden=!n}}
+function count(){$$(".count").forEach(e=>e.textContent=doneCount()+" / "+LESSONS.length+" bekat");const n=dueKeys().length,b=$("#nb");if(b){b.textContent=n||"";b.hidden=!n}}
+function closeMenu(){const m=$("#mp");if(!m)return;m.hidden=true;["#mb","#bg"].forEach(i=>$(i).setAttribute("aria-expanded","false"))}
+function toggleMenu(){const m=$("#mp"),o=m.hidden;m.hidden=!o;["#mb","#bg"].forEach(i=>$(i).setAttribute("aria-expanded",String(o)))}
+document.addEventListener("click",e=>{
+  if(e.target.closest("#mb,#bg")){toggleMenu();return}
+  if(!e.target.closest("#mp"))closeMenu();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 function route(){
   clearInterval(timer);
   const h=(location.hash||"#home").slice(1);
@@ -972,7 +1015,9 @@ function route(){
   else if(h.startsWith("testmaster/"))testmaster(h.slice(11));
   else ({detektor,jadval,test,fellar,tahlil,takror,kartochka,diktant,kirish,testmaster}[h]||home)();
   const key=h.startsWith("testmaster/")?"testmaster":h.startsWith("dars-")?"home":({detektor:1,jadval:1,test:1,testmaster:1,fellar:1,tahlil:1,takror:1,kartochka:1,diktant:1,kirish:1}[h]?h:"home");
-  $$("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+key));
+  $$(".top [data-nav]").forEach(a=>a.classList.toggle("on",a.dataset.nav===key));
+  $("#mb").classList.toggle("on",!!$("#mp [data-nav].on:not(.mp-main a)"));
+  closeMenu();
   count();window.scrollTo(0,0);
 }
 document.addEventListener("click",e=>{
