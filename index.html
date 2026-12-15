@@ -401,6 +401,29 @@ td:nth-child(-n+3){font-family:var(--mono);font-weight:500}
 .til{display:inline-flex;gap:2px;margin-left:auto;flex:none}
 .til button{font:600 12px/1 system-ui,sans-serif;padding:6px 8px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px;cursor:pointer;opacity:.55}
 html[lang=uz] .til [data-til=uz],html[lang=ru] .til [data-til=ru]{opacity:1}
+
+/* Test Master */
+.tm-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tm-tab{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 18px;border-radius:var(--r2,10px);border:1.5px solid var(--rule);background:var(--card);color:var(--ink);font:700 16px var(--disp);cursor:pointer}
+.tm-tab small{font:500 12px var(--mono);color:var(--mut)}
+.tm-tab:hover{border-color:var(--ink)}
+.tm-tab.on{background:linear-gradient(135deg,var(--go),var(--acc));color:var(--onacc,var(--card));border-color:transparent}
+.tm-tab.on small{color:inherit;opacity:.8}
+.tm-grp h2{font:700 15px var(--mono);color:var(--mut);margin:0 0 12px;text-transform:uppercase;letter-spacing:.04em}
+.tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.tm-t{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border-radius:var(--r2,10px);border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
+.tm-t b{font:700 14.5px var(--disp)}.tm-t span{font-size:12.5px;color:var(--mut)}
+.tm-t em{font:700 12.5px var(--mono);font-style:normal;color:var(--mut)}
+.tm-t:hover{border-color:var(--ink)}.tm-t.has em{color:var(--go)}.tm-t.top{background:color-mix(in srgb,var(--ok) 12%,var(--bg))}.tm-t.top em{color:var(--ok)}
+.tm-pass{background:var(--soft);border-radius:var(--r2,10px);padding:14px 16px;line-height:1.75;font-size:15.5px}
+.tm-bl{display:inline-block;min-width:1.6em;text-align:center;border-radius:6px;border:1.5px dashed var(--rule);font:700 12.5px var(--mono);padding:0 5px;color:var(--mut)}
+.tm-bl.cur{background:var(--go);border:1.5px solid var(--go);color:var(--onacc,#fff)}
+.tm-no{color:var(--mut)}
+.tm-l{display:inline-block;width:1.7em;font:700 12.5px var(--mono);color:var(--mut)}
+.inrow select{flex:1;min-width:200px;padding:11px 14px;border-radius:var(--r2,10px);border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px var(--mono)}
+.tm-big{background:linear-gradient(135deg,var(--go),var(--ok));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tm-wr{width:100%}.tm-wr summary{cursor:pointer;font-weight:700}
+.tm-w{padding:10px 0;border-top:1px solid var(--rule);font-size:15px}.tm-w p{margin:0 0 4px}.tm-w .bad{color:var(--bad);text-decoration:line-through}.tm-w code{color:var(--ok);font-weight:700}
 </style>
 </head>
 <body>
@@ -415,6 +438,7 @@ html[lang=uz] .til [data-til=uz],html[lang=ru] .til [data-til=ru]{opacity:1}
     <a href="#detektor">Detektor</a>
     <a href="#jadval">12 zamon</a>
     <a href="#test">Test</a>
+    <a href="#testmaster">Test Master</a>
     <a href="#fellar">Noto'g'ri fe'llar</a>
     <a href="#kartochka">Kartochkalar</a>
     <a href="#diktant">Diktant</a>
@@ -1467,6 +1491,7 @@ function home(){
     <a class="tool" href="#takror"><b>Takror</b><span>Oraliqli takrorlash, xatolar daftari va aralash mashq.</span></a>
     <a class="tool" href="#kirish"><b>Kirish testi</b><span>Qaysi bekatdan boshlashni aniqlab beradi.</span></a>
     <a class="tool" href="#kartochka"><b>Eslatma kartochkalar</b><span>Har bir mavzu bitta kartochkada, eslab qolish iborasi bilan.</span></a>
+    <a class="tool" href="#testmaster"><b>Test Master</b><span>357 ta grammatika testi: Book 1–4.</span></a>
     <a class="tool" href="#diktant"><b>Diktant</b><span>Gapni tinglang va eshitganingizni yozing.</span></a>
     <a class="tool" href="#tahlil"><b>Gap tahlilchisi</b><span>Inglizcha gap yozing, undagi butun grammatika ajratib ko'rsatiladi.</span></a>
     <a class="tool" href="#detektor"><b>Grammatika detektori</b><span>Savollarga javob bering, qaysi mavzu kerakligini bilib oling.</span></a>
@@ -1881,6 +1906,82 @@ function test(){
   menu();
 }
 
+/* ---------- Test Master (Lingvix'dan ko'chirilgan grammatika testlari) ---------- */
+let TM=null;
+const tmKey=t=>["tm",t.b+1,t.p||"",t.l||"",t.t].join("|");
+function testmaster(){
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const gapify=s=>esc(s).replace(/_{2,}\s*\(?\d*\)?\s*_*/g,'<span class="gap"></span>');
+  let cur=+(sessionStorage.getItem("tmBook")||0);
+  const load=()=>{
+    app.innerHTML=`<section class="page"><h1>Test Master</h1><p class="lead">Testlar yuklanmoqda…</p></section>`;
+    const bad=m=>{app.innerHTML=`<section class="page"><h1>Test Master</h1><div class="card"><p>${m}</p><button class="btn pri" id="rt" type="button">Qayta urinish</button></div></section>`;$("#rt").onclick=load};
+    if(TM)return menu();
+    fetch("testmaster.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TM=d;if(location.hash==="#testmaster")menu()})
+      .catch(()=>bad(location.protocol==="file:"?"Testlar faylini <code>file://</code> orqali ochib bo'lmaydi. Saytni brauzerda internet orqali (eduhakimov.github.io/grammatika-metro) yoki mahalliy serverda oching.":"Testlarni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."));
+  };
+  const menu=()=>{
+    const ts=TM.tests.filter(t=>t.b===cur),groups={};
+    ts.forEach(t=>{const g=[t.l,t.p&&"Qism "+t.p].filter(Boolean).join(" · ")||"Testlar";(groups[g]=groups[g]||[]).push(t)});
+    const bestOf=t=>P.best[tmKey(t)];
+    const all=TM.tests.length,doneN=TM.tests.filter(t=>bestOf(t)!=null).length;
+    app.innerHTML=`<section class="page"><h1>Test Master</h1>
+    <p class="lead">Ingliz tili grammatikasi testlari. Kitob va testni tanlang: har bir javob darhol tekshiriladi, eng yaxshi natija saqlanadi.</p>
+    <p class="qhint"><b>${all}</b> test · <b>${TM.tests.reduce((a,t)=>a+t.q.length,0).toLocaleString("en")}</b> savol · Ishlangan: <b>${doneN} / ${all}</b></p>
+    <div class="tm-tabs">${TM.books.map((b,i)=>`<button class="tm-tab${i===cur?" on":""}" type="button" data-b="${i}">${b}<small>${TM.tests.filter(t=>t.b===i).length} test</small></button>`).join("")}</div>
+    ${Object.keys(groups).map(g=>`<div class="card tm-grp"><h2>${g}</h2><div class="tm-grid">${groups[g].map(t=>{const b=bestOf(t);return `<button class="tm-t${b!=null?" has":""}${b>=80?" top":""}" type="button" data-i="${TM.tests.indexOf(t)}"><b>${esc(t.t.replace(/^(ELEMENTARY|PRE-INTERMEDIATE|INTERMEDIATE) /,""))}</b><span>${t.q.length} savol</span><em>${b!=null?b+"%":"—"}</em></button>`}).join("")}</div></div>`).join("")}
+    </section>`;
+    $$(".tm-tab").forEach(b=>b.onclick=()=>{cur=+b.dataset.b;sessionStorage.setItem("tmBook",cur);menu();window.scrollTo(0,0)});
+    $$(".tm-t").forEach(b=>b.onclick=()=>run(TM.tests[+b.dataset.i]));
+  };
+  const run=t=>{
+    let i=0,sc=0;const wrong=[];
+    app.innerHTML=`<section class="page" style="max-width:760px;margin:0 auto"><a class="back" href="#testmaster" id="bk">← ${TM.books[t.b]}</a><h1>${esc(t.t)}</h1><div class="card" id="tmz"></div></section>`;
+    $("#bk").onclick=e=>{e.preventDefault();cur=t.b;menu()};
+    const host=$("#tmz");
+    const passFor=n=>{
+      if(!t.x)return "";const p=t.x.find(x=>x[1].includes(n));if(!p)return "";
+      return `<div class="tm-pass">${esc(p[0]).replace(/__\((\d+)\)__/g,(m,k)=>`<span class="tm-bl${+k===n?" cur":""}">${k}</span>`)}</div>`;
+    };
+    const fin=(ok,right,mine)=>{
+      if(ok)sc++;else wrong.push([t.q[i],mine]);
+      $(".qz-fb",host).innerHTML=`<div class="fb ${ok?"ok":"bad"} anf"><b>${ok?"To'g'ri!":"Xato"}</b>${ok?"":`<span>To'g'ri javob: <code>${esc(right)}</code></span>`}</div><button class="btn pri" id="nx" type="button" style="margin-top:12px">${i+1<t.q.length?"Keyingisi":"Natijani ko'rish"}</button>`;
+      const b=$("#nx",host);b.onclick=()=>{i++;show()};b.focus({preventScroll:true});
+    };
+    const show=()=>{
+      if(i>=t.q.length)return end();
+      const [n,stem,k,op,an]=t.q[i];
+      let h=`<div class="qz"><div class="qz-top"><span>${i+1} / ${t.q.length}</span><div class="bar"><i style="width:${i/t.q.length*100}%"></i></div></div>${passFor(n)}`;
+      h+=`<p class="qq">${stem?gapify(stem):`<span class="tm-no">${n}-bo'sh joy</span>`}</p>`;
+      if(k===0)h+=`<div class="opts">${op.map((o,j)=>`<button class="opt" type="button" data-j="${j}"><span class="tm-l">${String.fromCharCode(65+j)}</span>${esc(o)}</button>`).join("")}</div>`;
+      else if(k===2)h+=`<form class="inrow" id="inf"><select id="ans" aria-label="Javob"><option value="">Variantni tanlang…</option>${op.map((o,j)=>`<option value="${j}">${String.fromCharCode(65+j)}. ${esc(o)}</option>`).join("")}</select><button class="btn pri">Tekshirish</button></form>`;
+      else h+=`<p class="qhint">Bo'sh joyga mos so'zni yozing.</p><form class="inrow" id="inf"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Javob"><button class="btn pri">Tekshirish</button></form>`;
+      host.innerHTML=h+`<div class="qz-fb"></div></div>`;
+      if(k===0)$$(".opt",host).forEach(b=>b.onclick=()=>{
+        $$(".opt",host).forEach(x=>{x.disabled=true;if(+x.dataset.j===an)x.classList.add("ok")});
+        const ok=+b.dataset.j===an;if(!ok)b.classList.add("bad");fin(ok,op[an],op[+b.dataset.j]);
+      });
+      else{
+        $("#ans").focus({preventScroll:true});
+        $("#inf").onsubmit=e=>{
+          e.preventDefault();const a=$("#ans");if(a.disabled||a.value==="")return;a.disabled=true;$("#inf button").disabled=true;
+          if(k===2){const ok=+a.value===an;fin(ok,op[an],op[+a.value])}
+          else{const ok=[an,...an.split("/")].map(nrm).includes(nrm(a.value));fin(ok,an,a.value)}
+        };
+      }
+    };
+    const end=()=>{
+      const p=Math.round(sc/t.q.length*100),key=tmKey(t),old=P.best[key];P.best[key]=Math.max(old||0,p);save();
+      host.innerHTML=`<div class="res"><div class="big tm-big">${p}%</div><p>${sc} / ${t.q.length} ta to'g'ri javob.${old!=null&&old>p?` Eng yaxshi natijangiz: ${old}%.`:p>(old||0)?" Yangi eng yaxshi natija!":""}</p>
+      ${wrong.length?`<details class="tm-wr"><summary>Xato javoblar (${wrong.length})</summary>${wrong.map(([q,m])=>{const o=q[2]===1?q[4]:q[3][q[4]];return `<div class="tm-w"><p>${q[1]?gapify(q[1]):q[0]+"-bo'sh joy"}</p><span class="bad">${esc(m||"—")}</span> → <code>${esc(o)}</code></div>`}).join("")}</details>`:""}
+      <div class="hero-act"><button class="btn pri" id="ag" type="button">Qayta ishlash</button><button class="btn" id="mn" type="button">Testlar ro'yxati</button></div></div>`;
+      $("#ag").onclick=()=>run(t);$("#mn").onclick=()=>{cur=t.b;menu()};
+    };
+    show();
+  };
+  load();
+}
+
 /* ---------- irregular verbs ---------- */
 function fellar(){
   let order=shuffle(IRREG),i=0,ok=0,tot=0;
@@ -1909,8 +2010,8 @@ function route(){
   clearInterval(timer);
   const h=(location.hash||"#home").slice(1);
   if(h.startsWith("dars-")&&byId[h.slice(5)])lesson(h.slice(5));
-  else ({detektor,jadval,test,fellar,tahlil,takror,kartochka,diktant,kirish}[h]||home)();
-  const key=h.startsWith("dars-")?"home":({detektor:1,jadval:1,test:1,fellar:1,tahlil:1,takror:1,kartochka:1,diktant:1,kirish:1}[h]?h:"home");
+  else ({detektor,jadval,test,fellar,tahlil,takror,kartochka,diktant,kirish,testmaster}[h]||home)();
+  const key=h.startsWith("dars-")?"home":({detektor:1,jadval:1,test:1,testmaster:1,fellar:1,tahlil:1,takror:1,kartochka:1,diktant:1,kirish:1}[h]?h:"home");
   $$("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+key));
   count();window.scrollTo(0,0);
 }
