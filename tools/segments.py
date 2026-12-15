@@ -148,4 +148,4 @@ def segments(name, s):
             out.append((k, k + len(t), t))
     return sorted(set(out))
 
-FILES = ['head.html', 'd1.js', 'd2.js', 'd3.js', 'd4.js', 'app.js', 'oxiri.html']
+FILES = ['head.html', 'd1.js', 'd2.js', 'd3.js', 'd4.js', 'tmap.js', 'entmap.js', 'ent.js', 'app.js', 'oxiri.html']

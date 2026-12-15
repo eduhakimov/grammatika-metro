@@ -395,6 +395,7 @@ function home(){
     <div class="legend">${LEG}</div>
   </div></section>
   ${tmBanner()}
+  ${entBanner()}
   <section class="tools">
     <a class="tool" href="#takror"><b>Takror</b><span>Oraliqli takrorlash, xatolar daftari va aralash mashq.</span></a>
     <a class="tool" href="#kirish"><b>Kirish testi</b><span>Qaysi bekatdan boshlashni aniqlab beradi.</span></a>
@@ -410,7 +411,7 @@ function home(){
   LINES.forEach(ln=>{
     const ls=LESSONS.filter(l=>l.line===ln.id),dn=ls.filter(l=>P.done[l.id]).length;
     h+=`<div class="line" style="--lc:${ln.c}"><div class="line-h"><span class="badge">${ln.n}</span><b>${ln.t}</b><small>${dn} / ${ls.length} bekat</small></div><div class="sts">`+
-      ls.map(l=>`<a class="st${P.done[l.id]?" done":""}" href="#dars-${l.id}">${l.t}<small>${P.done[l.id]?"★".repeat(stars(P.done[l.id]))+" "+P.done[l.id]+"%":l.s}</small>${tmBadge(l.id)}</a>`).join("")+`</div></div>`;
+      ls.map(l=>`<a class="st${P.done[l.id]?" done":""}" href="#dars-${l.id}">${l.t}<small>${P.done[l.id]?"★".repeat(stars(P.done[l.id]))+" "+P.done[l.id]+"%":l.s}</small>${tmBadge(l.id)}${entBadge(l.id)}</a>`).join("")+`</div></div>`;
   });
   app.innerHTML=h+`</section>`;
   let k=1;const v=VERBS[0];
@@ -458,7 +459,7 @@ function lesson(id){
     fh&&["Formula",fh],
     ["Misollar",`<section class="blk"><h2>Qachon ishlatiladi</h2><div class="uses">${L.use.map((u,i)=>`<div class="use anf" data-rule="u${i}" style="animation-delay:${i*.12}s"><small>${u[0]}</small><span class="en">${mk(u[1])}</span>${spk(plain(u[1]).replace(/[“”→]/g," "))}<span class="uz">${u[2]}</span></div>`).join("")}</div></section>`+(L.more.length?`<section class="blk"><h2>Mayda, lekin muhim qoidalar</h2><p class="cap">Mashqlarda aynan shu tafsilotlar ham so'raladi.</p><div class="uses">${L.more.map((u,i)=>`<div class="use anf" data-rule="m${i}" style="animation-delay:${i*.12}s"><small>${u[0]}</small><span class="en">${mk(u[1])}</span>${spk(plain(u[1]))}<span class="uz">${u[2]}</span></div>`).join("")}</div></section>`:"")],
     ["Xatolar",`<section class="blk"><h2>Xatoni toping</h2><p class="cap">Avval xato qayerdaligini o'zingiz o'ylab ko'ring, keyin kartochkani bosing.</p><div class="errs">${L.err.map((e,i)=>`<button class="errc" type="button" data-rule="e${i}"><span class="w"><span class="x">✕</span>${e[0]}</span><span class="hint">To'g'risini ko'rish uchun bosing</span><span class="r rv"><span class="v">✓</span>${e[1]}</span><span class="y rv">${e[2]}</span></button>`).join("")}</div></section>`],
-    ["Mashq",`<section class="blk"><h2>Mashqlar</h2><div id="qz"></div></section>`+tmMore(id)]
+    ["Mashq",`<section class="blk"><h2>Mashqlar</h2><div id="qz"></div></section>`+tmMore(id)+entMore(id)]
   ].filter(Boolean);
   app.innerHTML=`<article class="lesson${P.all?" showall":""}" style="--lc:${ln.c}"><a class="back" href="#home">← Xaritaga qaytish</a>
   <header class="l-head"><span class="l-line"><span class="badge">${ln.n}</span> ${ln.t} · ${inLine.indexOf(L)+1}-bekat</span><h1>${L.t}</h1><p class="lead">${L.s}</p></header>
@@ -1013,8 +1014,9 @@ function route(){
   const h=(location.hash||"#home").slice(1);
   if(h.startsWith("dars-")&&byId[h.slice(5)])lesson(h.slice(5));
   else if(h.startsWith("testmaster/"))testmaster(h.slice(11));
-  else ({detektor,jadval,test,fellar,tahlil,takror,kartochka,diktant,kirish,testmaster}[h]||home)();
-  const key=h.startsWith("testmaster/")?"testmaster":h.startsWith("dars-")?"home":({detektor:1,jadval:1,test:1,testmaster:1,fellar:1,tahlil:1,takror:1,kartochka:1,diktant:1,kirish:1}[h]?h:"home");
+  else if(h.startsWith("enterprise/"))enterprise(h.slice(11));
+  else ({detektor,jadval,test,fellar,tahlil,takror,kartochka,diktant,kirish,testmaster,enterprise:()=>enterprise("")}[h]||home)();
+  const key=h.startsWith("testmaster/")?"testmaster":h.startsWith("enterprise")?"enterprise":h.startsWith("dars-")?"home":({detektor:1,jadval:1,test:1,testmaster:1,fellar:1,tahlil:1,takror:1,kartochka:1,diktant:1,kirish:1}[h]?h:"home");
   $$(".top [data-nav]").forEach(a=>a.classList.toggle("on",a.dataset.nav===key));
   $("#mb").classList.toggle("on",!!$("#mp [data-nav].on:not(.mp-main a)"));
   closeMenu();
