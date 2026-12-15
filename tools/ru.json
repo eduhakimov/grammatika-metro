@@ -1712,7 +1712,6 @@
 "Although dan keyin gap keladi, bu yerda esa ot.": "После although идёт предложение, а здесь существительное.",
 "However yangi gap boshida, vergul bilan keladi.": "However ставится в начале нового предложения, с запятой.",
 "Maqsad to + V1 bilan aytiladi.": "Цель выражается через to + V1.",
-"357 ta grammatika testi: Book 1–4.": "357 грамматических тестов: Book 1–4.",
 "Testlar faylini <code>file://</code> orqali ochib bo'lmaydi. Saytni brauzerda internet orqali (eduhakimov.github.io/grammatika-metro) yoki mahalliy serverda oching.": "Файл тестов нельзя открыть через <code>file://</code>. Откройте сайт в браузере через интернет (eduhakimov.github.io/grammatika-metro) или на локальном сервере.",
 "Testlarni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.": "Не удалось загрузить тесты. Проверьте интернет и попробуйте снова.",
 "savol": "вопросов",
@@ -1723,5 +1722,8 @@
 "test": "тестов",
 "Ishlangan:": "Пройдено:",
 "</b> savol · Ishlangan: <b>": "</b> вопросов · Пройдено: <b>",
-"</b> test · <b>": "</b> тестов · <b>"
+"</b> test · <b>": "</b> тестов · <b>",
+"357 ta test, 16 mingdan ortiq savol: Book 1–4.": "357 тестов, более 16 тысяч вопросов: Book 1–4.",
+"Shu mavzu bo'yicha qo'shimcha testlar": "Дополнительные тесты по этой теме",
+"Test Master to'plamidan: har bir javob darhol tekshiriladi.": "Из коллекции Test Master: каждый ответ проверяется сразу."
 }

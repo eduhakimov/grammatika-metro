@@ -385,8 +385,8 @@ function home(){
   <section class="tools">
     <a class="tool" href="#takror"><b>Takror</b><span>Oraliqli takrorlash, xatolar daftari va aralash mashq.</span></a>
     <a class="tool" href="#kirish"><b>Kirish testi</b><span>Qaysi bekatdan boshlashni aniqlab beradi.</span></a>
+    <a class="tool" href="#testmaster"><b>Test Master</b><span>357 ta test, 16 mingdan ortiq savol: Book 1–4.</span></a>
     <a class="tool" href="#kartochka"><b>Eslatma kartochkalar</b><span>Har bir mavzu bitta kartochkada, eslab qolish iborasi bilan.</span></a>
-    <a class="tool" href="#testmaster"><b>Test Master</b><span>357 ta grammatika testi: Book 1–4.</span></a>
     <a class="tool" href="#diktant"><b>Diktant</b><span>Gapni tinglang va eshitganingizni yozing.</span></a>
     <a class="tool" href="#tahlil"><b>Gap tahlilchisi</b><span>Inglizcha gap yozing, undagi butun grammatika ajratib ko'rsatiladi.</span></a>
     <a class="tool" href="#detektor"><b>Grammatika detektori</b><span>Savollarga javob bering, qaysi mavzu kerakligini bilib oling.</span></a>
@@ -408,6 +408,10 @@ function home(){
 }
 
 /* ---------- lesson ---------- */
+function tmMore(id){
+  const l=TMAP[id];if(!l)return "";
+  return `<section class="blk tm-more"><h2>Shu mavzu bo'yicha qo'shimcha testlar</h2><p class="cap">Test Master to'plamidan: har bir javob darhol tekshiriladi.</p><div class="chips">${l.map(x=>`<a class="chip tm-lk" href="#testmaster/${x[0]}">${x[1]}</a>`).join("")}</div></section>`;
+}
 function lesson(id){
   const L=byId[id],ln=lineOf[L.line],idx=LESSONS.indexOf(L),T=L.tk&&tense[L.tk];
   const inLine=LESSONS.filter(l=>l.line===L.line),forms=L.f&&Object.values(L.f).some(v=>v.includes("n:"));
@@ -428,7 +432,7 @@ function lesson(id){
     fh&&["Formula",fh],
     ["Misollar",`<section class="blk"><h2>Qachon ishlatiladi</h2><div class="uses">${L.use.map((u,i)=>`<div class="use anf" data-rule="u${i}" style="animation-delay:${i*.12}s"><small>${u[0]}</small><span class="en">${mk(u[1])}</span>${spk(plain(u[1]).replace(/[“”→]/g," "))}<span class="uz">${u[2]}</span></div>`).join("")}</div></section>`+(L.more.length?`<section class="blk"><h2>Mayda, lekin muhim qoidalar</h2><p class="cap">Mashqlarda aynan shu tafsilotlar ham so'raladi.</p><div class="uses">${L.more.map((u,i)=>`<div class="use anf" data-rule="m${i}" style="animation-delay:${i*.12}s"><small>${u[0]}</small><span class="en">${mk(u[1])}</span>${spk(plain(u[1]))}<span class="uz">${u[2]}</span></div>`).join("")}</div></section>`:"")],
     ["Xatolar",`<section class="blk"><h2>Xatoni toping</h2><p class="cap">Avval xato qayerdaligini o'zingiz o'ylab ko'ring, keyin kartochkani bosing.</p><div class="errs">${L.err.map((e,i)=>`<button class="errc" type="button" data-rule="e${i}"><span class="w"><span class="x">✕</span>${e[0]}</span><span class="hint">To'g'risini ko'rish uchun bosing</span><span class="r rv"><span class="v">✓</span>${e[1]}</span><span class="y rv">${e[2]}</span></button>`).join("")}</div></section>`],
-    ["Mashq",`<section class="blk"><h2>Mashqlar</h2><div id="qz"></div></section>`]
+    ["Mashq",`<section class="blk"><h2>Mashqlar</h2><div id="qz"></div></section>`+tmMore(id)]
   ].filter(Boolean);
   app.innerHTML=`<article class="lesson${P.all?" showall":""}" style="--lc:${ln.c}"><a class="back" href="#home">← Xaritaga qaytish</a>
   <header class="l-head"><span class="l-line"><span class="badge">${ln.n}</span> ${ln.t} · ${inLine.indexOf(L)+1}-bekat</span><h1>${L.t}</h1><p class="lead">${L.s}</p></header>
@@ -804,15 +808,16 @@ function test(){
 /* ---------- Test Master (Lingvix'dan ko'chirilgan grammatika testlari) ---------- */
 let TM=null;
 const tmKey=t=>["tm",t.b+1,t.p||"",t.l||"",t.t].join("|");
-function testmaster(){
+function testmaster(arg){
   const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
   const gapify=s=>esc(s).replace(/_{2,}\s*\(?\d*\)?\s*_*/g,'<span class="gap"></span>');
   let cur=+(sessionStorage.getItem("tmBook")||0);
   const load=()=>{
     app.innerHTML=`<section class="page"><h1>Test Master</h1><p class="lead">Testlar yuklanmoqda…</p></section>`;
     const bad=m=>{app.innerHTML=`<section class="page"><h1>Test Master</h1><div class="card"><p>${m}</p><button class="btn pri" id="rt" type="button">Qayta urinish</button></div></section>`;$("#rt").onclick=load};
-    if(TM)return menu();
-    fetch("testmaster.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TM=d;if(location.hash==="#testmaster")menu()})
+    const go=()=>{const t=arg!=null&&TM.tests[+arg];if(t){cur=t.b;run(t)}else menu()};
+    if(TM)return go();
+    fetch("testmaster.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TM=d;if(location.hash.startsWith("#testmaster"))go()})
       .catch(()=>bad(location.protocol==="file:"?"Testlar faylini <code>file://</code> orqali ochib bo'lmaydi. Saytni brauzerda internet orqali (eduhakimov.github.io/grammatika-metro) yoki mahalliy serverda oching.":"Testlarni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."));
   };
   const menu=()=>{
@@ -823,7 +828,7 @@ function testmaster(){
     app.innerHTML=`<section class="page"><h1>Test Master</h1>
     <p class="lead">Ingliz tili grammatikasi testlari. Kitob va testni tanlang: har bir javob darhol tekshiriladi, eng yaxshi natija saqlanadi.</p>
     <p class="qhint"><b>${all}</b> test · <b>${TM.tests.reduce((a,t)=>a+t.q.length,0).toLocaleString("en")}</b> savol · Ishlangan: <b>${doneN} / ${all}</b></p>
-    <div class="tm-tabs">${TM.books.map((b,i)=>`<button class="tm-tab${i===cur?" on":""}" type="button" data-b="${i}">${b}<small>${TM.tests.filter(t=>t.b===i).length} test</small></button>`).join("")}</div>
+    <div class="tm-tabs">${TM.books.map((b,i)=>{const ts=TM.tests.filter(t=>t.b===i),dn=ts.filter(t=>bestOf(t)!=null).length;return `<button class="card mode tm-tab${i===cur?" on":""}" type="button" data-b="${i}"><b>${b}</b><span>${ts.length} test, ${ts.reduce((a,t)=>a+t.q.length,0).toLocaleString("en")} savol</span><em>${dn?"Ishlangan: "+dn+" / "+ts.length:"Hali ishlanmagan"}</em></button>`}).join("")}</div>
     ${Object.keys(groups).map(g=>`<div class="card tm-grp"><h2>${g}</h2><div class="tm-grid">${groups[g].map(t=>{const b=bestOf(t);return `<button class="tm-t${b!=null?" has":""}${b>=80?" top":""}" type="button" data-i="${TM.tests.indexOf(t)}"><b>${esc(t.t.replace(/^(ELEMENTARY|PRE-INTERMEDIATE|INTERMEDIATE) /,""))}</b><span>${t.q.length} savol</span><em>${b!=null?b+"%":"—"}</em></button>`}).join("")}</div></div>`).join("")}
     </section>`;
     $$(".tm-tab").forEach(b=>b.onclick=()=>{cur=+b.dataset.b;sessionStorage.setItem("tmBook",cur);menu();window.scrollTo(0,0)});
@@ -832,7 +837,7 @@ function testmaster(){
   const run=t=>{
     let i=0,sc=0;const wrong=[];
     app.innerHTML=`<section class="page" style="max-width:760px;margin:0 auto"><a class="back" href="#testmaster" id="bk">← ${TM.books[t.b]}</a><h1>${esc(t.t)}</h1><div class="card" id="tmz"></div></section>`;
-    $("#bk").onclick=e=>{e.preventDefault();cur=t.b;menu()};
+    $("#bk").onclick=e=>{e.preventDefault();history.replaceState(null,"","#testmaster");cur=t.b;menu()};
     const host=$("#tmz");
     const passFor=n=>{
       if(!t.x)return "";const p=t.x.find(x=>x[1].includes(n));if(!p)return "";
@@ -867,7 +872,7 @@ function testmaster(){
     };
     const end=()=>{
       const p=Math.round(sc/t.q.length*100),key=tmKey(t),old=P.best[key];P.best[key]=Math.max(old||0,p);save();
-      host.innerHTML=`<div class="res"><div class="big tm-big">${p}%</div><p>${sc} / ${t.q.length} ta to'g'ri javob.${old!=null&&old>p?` Eng yaxshi natijangiz: ${old}%.`:p>(old||0)?" Yangi eng yaxshi natija!":""}</p>
+      host.innerHTML=`<div class="res"><div class="big">${p}%</div><p>${sc} / ${t.q.length} ta to'g'ri javob.${old!=null&&old>p?` Eng yaxshi natijangiz: ${old}%.`:p>(old||0)?" Yangi eng yaxshi natija!":""}</p>
       ${wrong.length?`<details class="tm-wr"><summary>Xato javoblar (${wrong.length})</summary>${wrong.map(([q,m])=>{const o=q[2]===1?q[4]:q[3][q[4]];return `<div class="tm-w"><p>${q[1]?gapify(q[1]):q[0]+"-bo'sh joy"}</p><span class="bad">${esc(m||"—")}</span> → <code>${esc(o)}</code></div>`}).join("")}</details>`:""}
       <div class="hero-act"><button class="btn pri" id="ag" type="button">Qayta ishlash</button><button class="btn" id="mn" type="button">Testlar ro'yxati</button></div></div>`;
       $("#ag").onclick=()=>run(t);$("#mn").onclick=()=>{cur=t.b;menu()};
@@ -905,8 +910,9 @@ function route(){
   clearInterval(timer);
   const h=(location.hash||"#home").slice(1);
   if(h.startsWith("dars-")&&byId[h.slice(5)])lesson(h.slice(5));
+  else if(h.startsWith("testmaster/"))testmaster(h.slice(11));
   else ({detektor,jadval,test,fellar,tahlil,takror,kartochka,diktant,kirish,testmaster}[h]||home)();
-  const key=h.startsWith("dars-")?"home":({detektor:1,jadval:1,test:1,testmaster:1,fellar:1,tahlil:1,takror:1,kartochka:1,diktant:1,kirish:1}[h]?h:"home");
+  const key=h.startsWith("testmaster/")?"testmaster":h.startsWith("dars-")?"home":({detektor:1,jadval:1,test:1,testmaster:1,fellar:1,tahlil:1,takror:1,kartochka:1,diktant:1,kirish:1}[h]?h:"home");
   $$("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+key));
   count();window.scrollTo(0,0);
 }
