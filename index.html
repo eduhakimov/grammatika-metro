@@ -1289,7 +1289,7 @@ function entQText(ex,q){
 /* ---------- Nazariya: matnni grafik kartalarga aylantirish (hammasi kitobdagi matndan) ---------- */
 const RX_UZ=/(^|[^a-z])(va|bilan|uchun|yoki|ham|emas|ish|gap|fe'l|odatda|dan|ga|ni|ning|lar|moq|yo'q|hozir|keyin|oldin|so'z|daraja|shakl|ishlat|kerak|mumkin|bo'l|qil|aniq|davom|holat|kelajak|o'tmish|ega|to'ldiruvchi|bo'lgan|bo'lsa|qoida|misol)[a-z']*/i;
 const RX_EN=/\b(the|a|an|is|are|was|were|am|to|of|in|on|at|i|he|she|it|we|you|they|my|his|her|their|your|our|have|has|had|will|would|not|and|for|with|that|this|be|been|do|does|did|don't|doesn't|didn't|can|could|if|when|by|from|there|what|who)\b/gi;
-const RX_UZ2=/[og]'|\s[—–+]\s|;|\w+(iladi|ladi|ydi|moq|lik|siz|dagi|larni|lar|ning|dan|ga|ni)/;
+const RX_UZ2=/[og]'|\s[—–+]\s|;|\b\w+(iladi|ladi|ydi|moq|lik|siz|dagi|larni|lar|ning|dan|ga|ni)\b/;
 const entIsEn=s=>{const w=s.trim().split(/\s+/);if(w.length<3)return false;if(RX_UZ.test(s)||RX_UZ2.test(s)||!/^[A-Z]/.test(s.trim()))return false;return (s.match(RX_EN)||[]).length>=2};
 const ENT_PAL=["#FF6B35","#5FD3A0","#F2B84B","#B58CFF","#4FB3FF","#FF7AA8"];
 const ENT_AUX=/^(am|is|are|was|were|be|been|being|have|has|had|having|will|would|shall|should|can|could|may|might|must|do|does|did|don't|doesn't|didn't|not|n't|won't|to|used to|going to)$/i;
@@ -1318,12 +1318,22 @@ function entBullet(raw,ci){
   if(fm){formula=fm[1];title=title.replace(fm[0],"").trim()}
   else{const f2=t.match(/^\(([^()]*(?:\+|V\d|-ing)[^()]*)\)\s*[—–:-]?\s*/);if(f2){formula=f2[1];t=t.slice(f2[0].length)}}
   // a → b juftliklari
-  t=t.replace(/([A-Za-z']+(?:\s[A-Za-z']+)?)\s*→\s*([A-Za-z']+(?:\s[A-Za-z']+)?)/g,(m,a,b)=>{tiles.push([a,b]);return ""});
+  t=t.replace(/((?:[A-Za-z']+\s\+\s)?-?[A-Za-z']+(?:\s[A-Za-z']+)?)\s*→\s*(-?[A-Za-z']+(?:\s[A-Za-z']+)?)/g,(m,a,b)=>{tiles.push([a,b]);return ""});
+  // So'z (ma'no) ro'yxati -> plitkalar
+  { const WM=/(?<![A-Za-z'])([A-Z][A-Za-z']*(?: [A-Za-z']+){0,2}) \(([^()A-Z][^()]{2,40})\)/g,fw=[...t.matchAll(WM)].filter(x=>!ENW.has(x[1].toLowerCase())||/^[A-Z]/.test(x[1]));
+    if(fw.length>=4){fw.forEach(x=>tiles.push([x[1],x[2]]));let u=t;fw.forEach(x=>{u=u.replace(x[0],"")});t=u.replace(/(^|[.:]) *[,;] */g,"$1 ").replace(/\s*,\s*(?=[,.;]|$)/g,"").replace(/\s+/g," ").trim()} }
+  // a – b – c zanjirlari (qiyosiy darajalar): 3 qismli plitka
+  t=t.replace(/(?<![A-Za-z'])([a-z']{2,14}) [–-] ([a-z']{2,14}) [–-] ((?:the )?[a-z']{2,14})(?![A-Za-z'])/g,(m,a,b,c)=>{tiles.push([a,b,c]);return ""}).replace(/\(\s*[,;\s]*\)/g,"");
+  // a – b juftliklari (3 va undan ko'p): shakl o'zgarishi plitkalari
+  { const PR=/(?<![A-Za-z'–-]\s)\b([A-Za-z']{2,14})\s[–-]\s([A-Za-z']{2,14})\b(?!\s[–-]\s)/g,found=[...t.matchAll(PR)].filter(x=>!RX_UZ.test(x[1])&&!RX_UZ.test(x[2])&&!ENW.has(x[1].toLowerCase()));
+    if(found.length>=3){found.forEach(x=>tiles.push([x[1],x[2]]));let u=t;found.forEach(x=>{u=u.replace(x[0],"")});t=u.replace(/\(\s*[,;\s]*\)/g,"").replace(/\s*,\s*(?=[,.;)]|$)/g,"").replace(/\s+/g," ")} }
+  // ikki nuqtadan keyingi inglizcha gap -> misol
+  t=t.replace(/:\s+([A-Z][^.!?:]{6,120}[.!?])/g,(m,x)=>entIsEn(x)?(ex.push([x,""]),": "):m).replace(/:\s*(?=[.:]|$)/g,"");
   // misol gaplar: qavs ichida yoki gap sifatida
-  t=t.replace(/\(([^()]{8,200})\)/g,(m,x)=>{if(entIsEn(x)){x.split(/\s*;\s*/).forEach(y=>ex.push([y.replace(/^e\.g\.\s*/i,""),""]));return ""}return m});
+  t=t.replace(/\(([^()]{8,200})\)/g,(m,x)=>{if(entIsEn(x)){x.split(/\s*;\s*|(?<=[.!?])\s+(?=[A-Z])/).forEach(y=>ex.push([y.replace(/^e\.g\.\s*/i,""),""]));return ""}return m});
   const sents=t.split(/(?<=[.!?])\s+/).filter(Boolean),keep=[],dq=[];
   sents.forEach(s=>{if(entIsEn(s)&&s.length<160)ex.push([s.replace(/[.]$/,m=>m),""]);else if(NEG.test(s))dq.push(s);else keep.push(s)});
-  let body=keep.join(" ").replace(/\(\s*[.,_…\s]*\)/g,"").replace(/\s*[;:,]\s*(?=[;:,.]|$)/g,"").replace(/\s+([.,;:])/g,"$1").replace(/[;,:]\s*$/,"").trim(),list=[];
+  let body=keep.join(" ").replace(/:\s*[,;]\s*/g,": ").replace(/^[\s.,;:]+$/,"").replace(/\(\s*[.,_…\s]*\)/g,"").replace(/\s*[;:,]\s*(?=[;:,.]|$)/g,"").replace(/\s+([.,;:])/g,"$1").replace(/[;,:]\s*$/,"").trim(),list=[];
   { // 6 va undan ortiq qisqa inglizcha so'zlar ro'yxati -> chiplar
     const m1=body.match(/^([^.]*?)(?:\.|$)/),seg=m1?m1[1]:"";
     const items=seg.split(/\s*,\s*/);
@@ -1333,7 +1343,7 @@ function entBullet(raw,ci){
   const secs=[];
   if(body)secs.push(`<p class="rx-p">${entInl(body)}</p>`);
   if(list.length)secs.push(`<div class="rx-sig">${list.map(x=>`<span class="rx-chip">${entEsc(x)}</span>`).join("")}</div>`);
-  if(tiles.length)secs.push(`<div class="rx-tiles">${tiles.map(([a,b])=>`<span class="rx-tile"><b>${entEsc(a)}</b><i>→</i><b class="o">${entEsc(b)}</b></span>`).join("")}</div>`);
+  if(tiles.length)secs.push(`<div class="rx-tiles">${tiles.map(p=>`<span class="rx-tile">${p.map((x,k)=>(k?'<i>→</i>':'')+`<b${k?' class="o"':''}>${entEsc(x)}</b>`).join("")}</span>`).join("")}</div>`);
   if(tab)secs.push(tab);
   if(ex.length)secs.push(`<div class="rx-ex"><span class="rx-l"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg>Misollar</span>${ex.map(([e,u])=>`<div class="rx-e"><span class="rx-en">${entEsc(e)}</span>${u?`<span class="rx-uz">${entEsc(u)}</span>`:""}${typeof tmSpk==="function"?tmSpk(e):""}</div>`).join("")}</div>`);
   if(sig.length)secs.push(`<div class="rx-sig"><span class="rx-l"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Signal so'zlar</span>${sig.map(x=>`<span class="rx-chip">${entEsc(x)}</span>`).join("")}</div>`);
