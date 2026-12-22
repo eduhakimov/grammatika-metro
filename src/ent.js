@@ -51,6 +51,69 @@ function entQText(ex,q){
   const p=(ex[6]||[]).find(x=>x[1].includes(q[0]));if(!p)return "";
   return p[0].split(/(?<=[.!?])\s+/).find(x=>new RegExp("__\\(?"+q[0]+"\\)?__").test(x))||"";
 }
+/* ---------- Nazariya: matnni grafik kartalarga aylantirish (hammasi kitobdagi matndan) ---------- */
+const RX_UZ=/(^|[^a-z])(va|bilan|uchun|yoki|ham|emas|ish|gap|fe'l|odatda|dan|ga|ni|ning|lar|moq|yo'q|hozir|keyin|oldin|so'z|daraja|shakl|ishlat|kerak|mumkin|bo'l|qil|aniq|davom|holat|kelajak|o'tmish|ega|to'ldiruvchi|bo'lgan|bo'lsa|qoida|misol)[a-z']*/i;
+const RX_EN=/\b(the|a|an|is|are|was|were|am|to|of|in|on|at|i|he|she|it|we|you|they|my|his|her|their|your|our|have|has|had|will|would|not|and|for|with|that|this|be|been|do|does|did|don't|doesn't|didn't|can|could|if|when|by|from|there|what|who)\b/gi;
+const entIsEn=s=>{const w=s.trim().split(/\s+/);if(w.length<3)return false;if(RX_UZ.test(s))return false;return (s.match(RX_EN)||[]).length>=2};
+const ENT_PAL=["#FF6B35","#5FD3A0","#F2B84B","#B58CFF","#4FB3FF","#FF7AA8"];
+const ENT_AUX=/^(am|is|are|was|were|be|been|being|have|has|had|having|will|would|shall|should|can|could|may|might|must|do|does|did|don't|doesn't|didn't|not|n't|won't|to|used to|going to)$/i;
+const entFormula=f=>f.split(/\s*\+\s*/).map(p=>{const q=p.trim();if(!q)return "";const cls=/^(V\d|V$|-ing|-ed|-s|-es|verb|infinitive|base|bare|past participle|participle|\(?V)/i.test(q)?"fv":ENT_AUX.test(q.replace(/\/.*/,""))||ENT_AUX.test(q)?"fa":/^(subject|ega|S|noun|ot|adj|sifat|object|to'ldiruvchi)/i.test(q)?"fs":"fo";return `<span class="fx ${cls}">${entEsc(q)}</span>`}).filter(Boolean).join('<i class="fp">+</i>');
+const ENW=new Set("am is are was were be been have has had do does did will would shall should can could may might must a an the some any no much many few little in on at to by for with from of up out off over under about who whom whose which what when where why how this that these those i me he him she her it we us they them my your his its our their mine yours ours theirs myself yourself himself herself itself ourselves themselves yourselves one ones each every all both either neither other another more most less least too enough very quite so such as like than if unless while until before after since during already yet just ever never still always often usually sometimes not n't don't doesn't didn't isn't aren't wasn't weren't won't can't couldn't shouldn't mustn't needn't".split(" "));
+const entInl=s=>entEsc(s).replace(/\(([^()]{1,60})\)/g,(m,x)=>/[A-Za-z]/.test(x)&&!RX_UZ.test(x)?`<span class="en">(${x})</span>`:m).replace(/\b[A-Za-z']+(?:\s*\/\s*[A-Za-z']+)+/g,m=>m.split(/\s*\/\s*/).every(w=>ENW.has(w.toLowerCase()))?`<span class="en">${m}</span>`:m).replace(/(-ing|-ed|-s\/-es|V3|V1|V2)\b/g,'<span class="en">$1</span>');
+const NEG=/(ishlatilmaydi|olmaydi|bo'lmaydi|mumkin emas|ishlatib bo'lmaydi|ishlatmang|qo'llanmaydi|kelmaydi|qo'yilmaydi)/i;
+function entTable(rows){
+  const cells=rows.map(r=>r.split("|").map(c=>c.trim()));
+  const hd=cells[0],body=cells.slice(1);
+  return `<div class="rx-tw"><table class="rx-t"><thead><tr>${hd.map(c=>`<th>${entInl(c)}</th>`).join("")}</tr></thead><tbody>${body.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' class="k"':""}>${entInl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function entBullet(raw,ci){
+  let t=raw.replace(/^•\s*/,"").trim(),sig=[],ex=[],tiles=[],formula="",title="",tab="";
+  // jadval satrlari ("a | b | c")
+  const lines=t.split("\n"),rest=[],tr=[];
+  lines.forEach(l=>{if(/\s\|\s/.test(l))tr.push(l);else if(/^\s{2,}\S.* — /.test(l)){const p=l.trim().split(" — ");ex.push([p[0],p.slice(1).join(" — ")])}else rest.push(l)});
+  if(tr.length>1)tab=entTable(tr);else if(tr.length)rest.push(tr.join("\n"));
+  t=rest.join(" ").replace(/\s+/g," ").trim();
+  // signal so'zlar
+  t=t.replace(/(Vaqt so'zlari|Signal so'zlar|Kalit so'zlar|Vaqt ravishlari|Signal)\s*:\s*([^.]*(?:\.[a-z]\.)?[^.]*)\.?/gi,(m,h,l)=>{l.split(/\s*,\s*/).forEach(x=>{x=x.trim();if(x&&x.length<40)sig.push(x)});return ""});
+  // sarlavha: birinchi " — " yoki ": "
+  const m=t.match(/^(.{2,80}?)(\s[—–]\s|:\s)(.*)$/);
+  if(m&&!/[.!?]\s/.test(m[1])){title=m[1];t=m[3]}
+  const fm=title.match(/\(([^()]*(?:\+|V\d|-ing)[^()]*)\)/);
+  if(fm){formula=fm[1];title=title.replace(fm[0],"").trim()}
+  else{const f2=t.match(/^\(([^()]*(?:\+|V\d|-ing)[^()]*)\)\s*[—–:-]?\s*/);if(f2){formula=f2[1];t=t.slice(f2[0].length)}}
+  // a → b juftliklari
+  t=t.replace(/([A-Za-z']+(?:\s[A-Za-z']+)?)\s*→\s*([A-Za-z']+(?:\s[A-Za-z']+)?)/g,(m,a,b)=>{tiles.push([a,b]);return ""});
+  // misol gaplar: qavs ichida yoki gap sifatida
+  t=t.replace(/\(([^()]{8,200})\)/g,(m,x)=>{if(entIsEn(x)){x.split(/\s*;\s*/).forEach(y=>ex.push([y.replace(/^e\.g\.\s*/i,""),""]));return ""}return m});
+  const sents=t.split(/(?<=[.!?])\s+/).filter(Boolean),keep=[],dq=[];
+  sents.forEach(s=>{if(entIsEn(s)&&s.length<160)ex.push([s.replace(/[.]$/,m=>m),""]);else if(NEG.test(s))dq.push(s);else keep.push(s)});
+  let body=keep.join(" ").replace(/\(\s*[.,_…\s]*\)/g,"").replace(/\s*[;:,]\s*(?=[;:,.]|$)/g,"").replace(/\s+([.,;:])/g,"$1").replace(/[;,:]\s*$/,"").trim(),list=[];
+  { // 6 va undan ortiq qisqa inglizcha so'zlar ro'yxati -> chiplar
+    const m1=body.match(/^([^.]*?)(?:\.|$)/),seg=m1?m1[1]:"";
+    const items=seg.split(/\s*,\s*/);
+    if(items.length>=6&&items.every(x=>x&&x.length<=24&&x.split(" ").length<=3&&!RX_UZ.test(x)&&/^[A-Za-z' ()=\/-]+$/.test(x))){list=items;body=body.slice(seg.length).replace(/^\.\s*/,"")}
+  }
+  const c=ENT_PAL[ci%ENT_PAL.length];
+  const secs=[];
+  if(body)secs.push(`<p class="rx-p">${entInl(body)}</p>`);
+  if(list.length)secs.push(`<div class="rx-sig">${list.map(x=>`<span class="rx-chip">${entEsc(x)}</span>`).join("")}</div>`);
+  if(tiles.length)secs.push(`<div class="rx-tiles">${tiles.map(([a,b])=>`<span class="rx-tile"><b>${entEsc(a)}</b><i>→</i><b class="o">${entEsc(b)}</b></span>`).join("")}</div>`);
+  if(tab)secs.push(tab);
+  if(ex.length)secs.push(`<div class="rx-ex"><span class="rx-l"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg>Misollar</span>${ex.map(([e,u])=>`<div class="rx-e"><span class="rx-en">${entEsc(e)}</span>${u?`<span class="rx-uz">${entEsc(u)}</span>`:""}${typeof tmSpk==="function"?tmSpk(e):""}</div>`).join("")}</div>`);
+  if(sig.length)secs.push(`<div class="rx-sig"><span class="rx-l"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Signal so'zlar</span>${sig.map(x=>`<span class="rx-chip">${entEsc(x)}</span>`).join("")}</div>`);
+  if(dq.length)secs.push(`<div class="rx-no"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg><div><b>Ehtiyot bo'ling</b>${dq.map(s=>`<p>${entInl(s)}</p>`).join("")}</div></div>`);
+  if(!secs.length)return "";
+  return `<article class="rx-c" style="--c:${c};--d:${ci*55}ms">${title||formula?`<header class="rx-h"><h3>${entEsc(title||"Qoida")}</h3>${formula?`<div class="rx-f">${entFormula(formula)}</div>`:""}</header>`:""}${secs.join("")}</article>`;
+}
+function entRule(text){
+  if(!text)return "";
+  let tx=String(text),badge="";
+  if(tx.charCodeAt(0)===0x2063){tx=tx.slice(1);const i=tx.indexOf("\n");badge=`<div class="rx-badge">${entEsc(i<0?tx:tx.slice(0,i))}<small>Lingvix · qo'shimcha</small></div>`;tx=i<0?"":tx.slice(i+1)}
+  const parts=tx.split(/\n(?=• )/).map(x=>x.trim()).filter(Boolean);
+  const chunks=parts.length?parts:[tx];
+  return `<div class="rx">${badge}<div class="rx-g">${chunks.map((c,i)=>entBullet(c,i)).join("")}</div></div>`;
+}
+
 function enterprise(arg){
   const seg=(arg||"").split("/").filter(x=>x!=="").map(Number);
   let cur=+(sessionStorage.getItem("enBook")||1),openK=null,query="";
@@ -67,7 +130,7 @@ function enterprise(arg){
   const rowsHtml=(b,u,ix)=>{const U=ENT.d[b].u[u];return ix.map(e=>{const x=U.ex[e],bs=bestOf(b,u,e);return `<a class="tm-row" href="#enterprise/${b}/${u}/${e}"><span>${entEsc(x[0])} <small>${x[1]?x[1]+" · ":""}${x[5].length} savol</small></span><em class="${bs!=null?"has":""}">${bs!=null?bs+"%":"Boshlash"}</em></a>`}).join("")};
   const panel=(b,u,g)=>{
     const D=ENT.d[b],U=D.u[u],rs=[...new Set(g.ix.map(e=>U.ex[e][4]))].map(i=>D.R[i]).filter(Boolean);
-    return `<div class="tm-pn">${rs.length?`<details class="en-rule" open><summary>Nazariya (qoida)</summary><div class="en-rt">${rs.map(r=>entEsc(r)).join("\n\n")}</div></details>`:""}${entLinks(b,u,g.ix,"Metro darsi:")}<div class="tm-rows">${rowsHtml(b,u,g.ix)}</div></div>`;
+    return `<div class="tm-pn">${rs.length?`<details class="en-rule" open><summary>Nazariya (qoida)</summary><div class="en-rt">${rs.map(r=>entRule(r)).join("")}</div></details>`:""}${entLinks(b,u,g.ix,"Metro darsi:")}<div class="tm-rows">${rowsHtml(b,u,g.ix)}</div></div>`;
   };
   const unitLine=(b,u)=>{
     const U=ENT.d[b].u[u],gs=groups(U),id=b+"|"+u,o=gs.find((g,j)=>openK===id+"|"+j);
@@ -112,7 +175,7 @@ function enterprise(arg){
     const gl=ex[7]&&ex[7].length?`<details class="en-rule"><summary>So'zlar ro'yxati (${ex[7].length})</summary><div class="en-gl">${ex[7].map(g=>`<div class="en-g"><span>${tmSpk(g[0])}<b>${entEsc(g[0])}</b></span><span>${entEsc(g[1]||"")}</span><small>${entEsc(g[2]||"")}</small></div>`).join("")}</div></details>`:"";
     wrap(`<a class="back" href="#enterprise/${b}" id="bk">← Enterprise ${b} · ${entEsc(U.id)}</a><h1>${entEsc(ex[0])}</h1>
     ${ex[3]?`<p class="lead en-ins">${entEsc(ex[3])}</p>`:""}
-    ${rule?`<details class="en-rule"><summary>Nazariya (qoida)</summary><div class="en-rt">${entEsc(rule)}</div></details>`:""}${gl}
+    ${rule?`<details class="en-rule"><summary>Nazariya (qoida)</summary><div class="en-rt">${entRule(rule)}</div></details>`:""}${gl}
     ${entLinks(b,u,[e],"Metro darsi:")}
     ${canSpeak?`<button class="chip tm-auto" id="tma" type="button"></button>`:""}<div class="card" id="tmz"></div>`);
     $("#bk").onclick=ev=>{ev.preventDefault();history.replaceState(null,"","#enterprise/"+b);cur=b;menu()};
