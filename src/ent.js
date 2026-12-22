@@ -54,7 +54,8 @@ function entQText(ex,q){
 /* ---------- Nazariya: matnni grafik kartalarga aylantirish (hammasi kitobdagi matndan) ---------- */
 const RX_UZ=/(^|[^a-z])(va|bilan|uchun|yoki|ham|emas|ish|gap|fe'l|odatda|dan|ga|ni|ning|lar|moq|yo'q|hozir|keyin|oldin|so'z|daraja|shakl|ishlat|kerak|mumkin|bo'l|qil|aniq|davom|holat|kelajak|o'tmish|ega|to'ldiruvchi|bo'lgan|bo'lsa|qoida|misol)[a-z']*/i;
 const RX_EN=/\b(the|a|an|is|are|was|were|am|to|of|in|on|at|i|he|she|it|we|you|they|my|his|her|their|your|our|have|has|had|will|would|not|and|for|with|that|this|be|been|do|does|did|don't|doesn't|didn't|can|could|if|when|by|from|there|what|who)\b/gi;
-const entIsEn=s=>{const w=s.trim().split(/\s+/);if(w.length<3)return false;if(RX_UZ.test(s))return false;return (s.match(RX_EN)||[]).length>=2};
+const RX_UZ2=/[og]'|\s[—–+]\s|;|\w+(iladi|ladi|ydi|moq|lik|siz|dagi|larni|lar|ning|dan|ga|ni)/;
+const entIsEn=s=>{const w=s.trim().split(/\s+/);if(w.length<3)return false;if(RX_UZ.test(s)||RX_UZ2.test(s)||!/^[A-Z]/.test(s.trim()))return false;return (s.match(RX_EN)||[]).length>=2};
 const ENT_PAL=["#FF6B35","#5FD3A0","#F2B84B","#B58CFF","#4FB3FF","#FF7AA8"];
 const ENT_AUX=/^(am|is|are|was|were|be|been|being|have|has|had|having|will|would|shall|should|can|could|may|might|must|do|does|did|don't|doesn't|didn't|not|n't|won't|to|used to|going to)$/i;
 const entFormula=f=>f.split(/\s*\+\s*/).map(p=>{const q=p.trim();if(!q)return "";const cls=/^(V\d|V$|-ing|-ed|-s|-es|verb|infinitive|base|bare|past participle|participle|\(?V)/i.test(q)?"fv":ENT_AUX.test(q.replace(/\/.*/,""))||ENT_AUX.test(q)?"fa":/^(subject|ega|S|noun|ot|adj|sifat|object|to'ldiruvchi)/i.test(q)?"fs":"fo";return `<span class="fx ${cls}">${entEsc(q)}</span>`}).filter(Boolean).join('<i class="fp">+</i>');
