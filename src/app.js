@@ -394,6 +394,7 @@ function home(){
     <div id="bw"></div>
     <div class="legend">${LEG}</div>
   </div></section>
+  ${entBanner()}
   <section class="tools">
     <a class="tool" href="#takror"><b>Takror</b><span>Oraliqli takrorlash, xatolar daftari va aralash mashq.</span></a>
     <a class="tool" href="#kirish"><b>Kirish testi</b><span>Qaysi bekatdan boshlashni aniqlab beradi.</span></a>
@@ -1011,10 +1012,9 @@ function route(){
   clearInterval(timer);
   const h=(location.hash||"#home").slice(1);
   if(h.startsWith("dars-")&&byId[h.slice(5)])lesson(h.slice(5));
-  
-  
+  else if(h.startsWith("mashqlar"))mashqlar(h.slice(9));
   else ({detektor,jadval,test,fellar,tahlil,takror,kartochka,diktant,kirish}[h]||home)();
-  const key=h.startsWith("dars-")?"home":({detektor:1,jadval:1,test:1,fellar:1,tahlil:1,takror:1,kartochka:1,diktant:1,kirish:1}[h]?h:"home");
+  const key=h.startsWith("mashqlar")?"mashqlar":h.startsWith("dars-")?"home":({detektor:1,jadval:1,test:1,fellar:1,tahlil:1,takror:1,kartochka:1,diktant:1,kirish:1}[h]?h:"home");
   $$(".top [data-nav]").forEach(a=>a.classList.toggle("on",a.dataset.nav===key));
   $("#mb").classList.toggle("on",!!$("#mp [data-nav].on:not(.mp-main a)"));
   closeMenu();

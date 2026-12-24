@@ -449,6 +449,7 @@ html[lang=uz] .til [data-til=uz],html[lang=ru] .til [data-til=ru]{opacity:1}
 .tm-ban-s{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tm-ban-s div{display:flex;flex-direction:column;gap:2px;padding:16px 14px;border-radius:var(--r2,10px);background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--rule)}
 .tm-ban-s b{font:800 clamp(22px,3vw,30px)/1 var(--disp)}.tm-ban-s span{color:var(--mut);font-size:13px}
+@media(max-width:600px){.en-uz{flex-wrap:wrap}.en-uz .ans{flex:1 0 100%;width:100%}.en-uz .btn{flex:1;justify-content:center;text-align:center}}
 @media(max-width:760px){.tm-ban{grid-template-columns:1fr;padding:22px;gap:20px}.tm-ban-s{gap:8px}.tm-ban-s div{padding:12px 10px}}
 .tm-search{width:100%;max-width:520px;padding:12px 16px;border-radius:var(--r2,10px);border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px inherit}
 .tm-search:focus{outline:none;border-color:var(--ink)}
@@ -564,6 +565,7 @@ button.st{background:none;border:0;text-align:left;color:inherit;font:inherit;fo
     <a href="#home" data-nav="home">Xarita</a>
     <a href="#takror" data-nav="takror">Takror<span class="nb" id="nb" hidden></span></a>
     <a href="#test" data-nav="test">Test</a>
+    <a href="#mashqlar" data-nav="mashqlar">Mashqlar</a>
     <button type="button" class="more-b" id="mb" aria-expanded="false" aria-controls="mp">Yana<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
   </nav>
   <span class="count" id="count"></span>
@@ -572,7 +574,7 @@ button.st{background:none;border:0;text-align:left;color:inherit;font:inherit;fo
   <button type="button" class="burger" id="bg" aria-label="Menyu" aria-expanded="false" aria-controls="mp"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
 <div class="mp" id="mp" hidden><div class="wrap">
-  <div class="mp-g mp-main"><a href="#home" data-nav="home">Xarita</a><a href="#takror" data-nav="takror">Takror</a><a href="#test" data-nav="test">Test</a></div>
+  <div class="mp-g mp-main"><a href="#home" data-nav="home">Xarita</a><a href="#takror" data-nav="takror">Takror</a><a href="#test" data-nav="test">Test</a><a href="#mashqlar" data-nav="mashqlar">Mashqlar</a></div>
   <p class="mp-h">Vositalar</p>
   <div class="mp-g"><a href="#tahlil" data-nav="tahlil">Gap tahlilchisi</a><a href="#detektor" data-nav="detektor">Detektor</a><a href="#jadval" data-nav="jadval">12 zamon</a><a href="#fellar" data-nav="fellar">Noto'g'ri fe'llar</a><a href="#kartochka" data-nav="kartochka">Kartochkalar</a><a href="#diktant" data-nav="diktant">Diktant</a><a href="#kirish" data-nav="kirish">Kirish testi</a></div>
   <p class="mp-c"><span class="count"></span></p>
