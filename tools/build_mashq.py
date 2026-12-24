@@ -3,9 +3,9 @@
 import json, os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, "mashq")); sys.dont_write_bytecode = True
-import a1, a2
+import a1, a2, b1
 
-LEVELS = [(1, a1, 'A1'), (2, a2, 'A2')]
+LEVELS = [(1, a1, 'A1'), (2, a2, 'A2'), (3, b1, 'B1')]
 emap, nex, nq, bad = {}, 0, 0, []
 for b, mod, lv in LEVELS:
     out = {"R": [], "Rr": [], "u": []}
