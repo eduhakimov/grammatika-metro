@@ -1,5 +1,5 @@
 /* ---------- Mashqlar (daraja bo'yicha o'zimiz tuzgan: qoida -> mashq). Ma'lumot: tools/mashq, tools/build_mashq.py ---------- */
-const ENT={d:{}},MQ_RU=document.documentElement.lang==="ru",MQ_LV=[[1,"A1"],[2,"A2"],[3,"B1"]];
+const ENT={d:{}},MQ_RU=document.documentElement.lang==="ru",MQ_LV=[[1,"A1"],[2,"A2"],[3,"B1"],[4,"B2"]];
 const entKey=(b,u,e)=>["mq",b,u,e].join("|");
 const entLes=(()=>{const r={};for(const l in ENTMAP)ENTMAP[l].forEach(x=>{const k=x.slice(0,3).join("|");(r[k]=r[k]||[]).push(l)});return r})();
 const entEsc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
@@ -21,7 +21,7 @@ function entBadge(id){
 }
 function entBanner(){
   return `<section class="tm-ban en-ban"><div class="tm-ban-t"><h2>Avval qoida, keyin mashq.</h2>
-    <p class="lead">A1, A2 va B1 daraja uchun mashqlar: har bir mavzuda qisqa qoida, tanlash, yozish va gap tuzish.</p>
+    <p class="lead">A1, A2, B1 va B2 daraja uchun mashqlar: har bir mavzuda qisqa qoida, tanlash, yozish va gap tuzish.</p>
     <div class="hero-act"><a class="btn pri" href="#mashqlar">Mashqlarni ochish</a></div></div>
     <div class="tm-ban-s"><div><b>${ENTSTAT.ex}</b><span>mashq</span></div><div><b>${ENTSTAT.q.toLocaleString("en")}</b><span>savol</span></div><div><b>${entDone()}</b><span>siz yechgan</span></div></div></section>`;
 }
