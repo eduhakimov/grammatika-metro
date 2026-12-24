@@ -1,19 +1,19 @@
 /* ---------- Mashqlar (daraja bo'yicha o'zimiz tuzgan: qoida -> mashq). Ma'lumot: tools/mashq, tools/build_mashq.py ---------- */
-const ENT={d:{}},MQ_RU=document.documentElement.lang==="ru",MQ_LV=[[1,"A1"]];
+const ENT={d:{}},MQ_RU=document.documentElement.lang==="ru",MQ_LV=[[1,"A1"],[2,"A2"]];
 const entKey=(b,u,e)=>["mq",b,u,e].join("|");
 const entLes=(()=>{const r={};for(const l in ENTMAP)ENTMAP[l].forEach(x=>{const k=x.slice(0,3).join("|");(r[k]=r[k]||[]).push(l)});return r})();
 const entEsc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const entGap=s=>entEsc(s).replace(/_{2,}/g,'<span class="gap"></span>');
 const entAlts=a=>String(a).split("|").map(x=>x.trim()).filter(Boolean);
 // qisqargan va to'liq shakl teng: isn't = is not, I'm = I am
-const entNrm=s=>nrm(s).replace(/,/g,"").replace(/\b(can't|cannot)\b/g,"can not").replace(/n't\b/g," not").replace(/'m\b/g," am").replace(/'re\b/g," are").replace(/'ve\b/g," have").replace(/'s /g," is ").replace(/\s+/g," ").trim();
+const entNrm=s=>nrm(s).replace(/,/g,"").replace(/\b(can't|cannot)\b/g,"can not").replace(/\bwon't\b/g,"will not").replace(/n't\b/g," not").replace(/'ll\b/g," will").replace(/'m\b/g," am").replace(/'re\b/g," are").replace(/'ve\b/g," have").replace(/'s /g," is ").replace(/\s+/g," ").trim();
 function entLoad(b){
   if(ENT.d[b])return Promise.resolve(ENT.d[b]);
   return fetch("mashq-"+b+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
     if(MQ_RU){d.R=d.Rr;d.u.forEach(u=>{u.n=u.nr;u.ex.forEach(x=>{x[0]=x[2];x[3]=x[8]})})}
     return ENT.d[b]=d});
 }
-const entDone=()=>Object.keys(P.best).filter(k=>k.startsWith("mq|")).length;
+const entDone=b=>Object.keys(P.best).filter(k=>k.startsWith("mq|"+(b?b+"|":""))).length;
 function entBadge(id){
   const l=ENTMAP[id];if(!l)return "";
   const bs=l.map(x=>P.best[entKey(...x)]).filter(b=>b!=null);
@@ -21,13 +21,13 @@ function entBadge(id){
 }
 function entBanner(){
   return `<section class="tm-ban en-ban"><div class="tm-ban-t"><h2>Avval qoida, keyin mashq.</h2>
-    <p class="lead">A1 daraja uchun mashqlar: har bir mavzuda qisqa qoida, tanlash, yozish va gap tuzish.</p>
+    <p class="lead">A1 va A2 daraja uchun mashqlar: har bir mavzuda qisqa qoida, tanlash, yozish va gap tuzish.</p>
     <div class="hero-act"><a class="btn pri" href="#mashqlar">Mashqlarni ochish</a></div></div>
     <div class="tm-ban-s"><div><b>${ENTSTAT.ex}</b><span>mashq</span></div><div><b>${ENTSTAT.q.toLocaleString("en")}</b><span>savol</span></div><div><b>${entDone()}</b><span>siz yechgan</span></div></div></section>`;
 }
 function entMore(id){
   const l=ENTMAP[id];if(!l)return "";
-  return `<section class="blk tm-more"><h2>Yana mashq qiling</h2><p class="cap">Shu mavzuning A1 daraja mashqlari. Eng yaxshi natijangiz saqlanadi.</p><div class="tm-rows">${l.map(x=>{const b=P.best[entKey(...x)];return `<a class="tm-row" href="#mashqlar/${x.slice(0,3).join("/")}"><span>${entEsc(MQ_RU?x[4]:x[3])}</span><em class="${b!=null?"has":""}">${b!=null?b+"%":"Boshlash"}</em></a>`}).join("")}</div></section>`;
+  return `<section class="blk tm-more"><h2>Yana mashq qiling</h2><p class="cap">Shu mavzu bo'yicha mashqlar. Eng yaxshi natijangiz saqlanadi.</p><div class="tm-rows">${l.map(x=>{const b=P.best[entKey(...x)];return `<a class="tm-row" href="#mashqlar/${x.slice(0,3).join("/")}"><span>${entEsc(MQ_RU?x[4]:x[3])}</span><em class="${b!=null?"has":""}">${b!=null?b+"%":"Boshlash"}</em></a>`}).join("")}</div></section>`;
 }
 const entLinks=(b,u,idx,label)=>{
   const s=new Set();idx.forEach(e=>(entLes[[b,u,e].join("|")]||[]).forEach(l=>s.add(l)));
@@ -201,9 +201,9 @@ function mashqlar(arg){
     return `<div class="line en-line" style="--lc:#FF6B35"><div class="line-h"><span class="badge">${U.id}</span><b>${entEsc(U.n)}</b><small>${done} / ${U.ex.length} mashq</small></div><div class="sts"><button class="st tm-st${o?" on":""}" type="button" data-u="${u}" aria-expanded="${o}">Qoida<small>${o?"Yopish":"Ko'rish"}</small></button>${U.ex.map((x,e)=>{const bs=bestOf(b,u,e);return `<a class="st${bs>=80?" done":""}" href="#mashqlar/${b}/${u}/${e}">${entEsc(x[0])}<small>${x[5].length} savol${bs!=null?" · "+bs+"%":""}</small></a>`}).join("")}</div>${o?`<div class="tm-pn"><div class="en-rt">${entRule(D.R[U.ex[0][4]])}</div>${entLinks(b,u,[0],"Metro darsi:")}</div>`:""}</div>`;
   };
   const menu=()=>{
-    wrap(`<h1>${lv(cur)} daraja mashqlari</h1>
+    wrap(`<nav class="en-lv" aria-label="Daraja">${MQ_LV.map(l=>`<a href="#mashqlar/${l[0]}"${l[0]===cur?` class="on" aria-current="page"`:""}>${l[1]}</a>`).join("")}</nav><h1>${lv(cur)} daraja mashqlari</h1>
     <p class="lead">Mavzuni tanlang, qoidani o'qing, keyin uch xil mashqni ishlang. Har bir savolda tinglash tugmasi bor.</p>
-    <p class="qhint">Ishlangan: <b>${entDone()} / ${ENTSTAT.ex}</b> mashq</p>
+    <p class="qhint">Ishlangan: <b>${entDone(cur)} / ${ENT.d[cur].u.reduce((n,U)=>n+U.ex.length,0)}</b> mashq</p>
     <div id="enc"></div>`);
     const paint=()=>{const box=$("#enc");box.innerHTML=ENT.d[cur].u.map((_,u)=>unitLine(cur,u)).join("");
       box.onclick=ev=>{const x=ev.target.closest("[data-tms]");if(x)tmSay(x.dataset.tms)};
@@ -215,12 +215,12 @@ function mashqlar(arg){
     let i=0,sc=0;const wrong=[];
     const rule=D.R[ex[4]];
     const gl=ex[7]&&ex[7].length?`<details class="en-rule"><summary>So'zlar ro'yxati (${ex[7].length})</summary><div class="en-gl">${ex[7].map(g=>`<div class="en-g"><span>${tmSpk(g[0])}<b>${entEsc(g[0])}</b></span><span>${entEsc(g[1]||"")}</span><small>${entEsc(g[2]||"")}</small></div>`).join("")}</div></details>`:"";
-    wrap(`<a class="back" href="#mashqlar" id="bk">← Mashqlar</a><h1>${entEsc(U.n)}</h1>
+    wrap(`<a class="back" href="#mashqlar/${b}" id="bk">← Mashqlar</a><h1>${entEsc(U.n)}</h1>
     ${ex[3]?`<p class="lead en-ins">${entEsc(ex[3])}</p>`:""}
     ${rule?`<details class="en-rule"><summary>Nazariya (qoida)</summary><div class="en-rt">${entRule(rule)}</div></details>`:""}${gl}
     ${entLinks(b,u,[e],"Metro darsi:")}
     ${canSpeak?`<button class="chip tm-auto" id="tma" type="button"></button>`:""}<div class="card" id="tmz"></div>`);
-    $("#bk").onclick=ev=>{ev.preventDefault();history.replaceState(null,"","#mashqlar");cur=b;menu()};
+    $("#bk").onclick=ev=>{ev.preventDefault();history.replaceState(null,"","#mashqlar/"+b);cur=b;menu()};
     const host=$("#tmz");
     const autoLbl=()=>{const x=$("#tma");if(x)x.textContent="Avto-ovoz: "+(P.tmAuto===false?"o'chiq":"yoqilgan")};
     if($("#tma")){autoLbl();$("#tma").onclick=()=>{P.tmAuto=P.tmAuto===false;save();autoLbl()}}
@@ -280,7 +280,7 @@ function mashqlar(arg){
       ${wrong.length?`<details class="tm-wr"><summary>Xato javoblar (${wrong.length})</summary>${wrong.map(([q,m])=>`<div class="tm-w"><p>${q[1]?entGap(q[1]):q[0]+"-bo'sh joy"}</p><span class="bad">${entEsc(m||"—")}</span> → <code>${entEsc(shown(q))}</code></div>`).join("")}</details>`:""}
       ${wrong.length?entLinks(b,u,[e],"Nazariyani takrorlash:")+(rule?`<p class="tm-th"><a href="#mashqlar/${b}/${u}/${e}" id="rr">Qoidani qayta ko'rish</a></p>`:""):""}
       <div class="hero-act"><button class="btn pri" id="ag" type="button">Qayta ishlash</button>${nx>=0?`<a class="btn" href="#mashqlar/${b}/${u}/${nx}">Keyingi mashq</a>`:""}<button class="btn" id="mn" type="button">Mashqlar ro'yxati</button></div></div>`;
-      $("#ag").onclick=()=>run(b,u,e);$("#mn").onclick=()=>{cur=b;history.replaceState(null,"","#mashqlar");menu()};
+      $("#ag").onclick=()=>run(b,u,e);$("#mn").onclick=()=>{cur=b;history.replaceState(null,"","#mashqlar/"+b);menu()};
       const rr=$("#rr");if(rr)rr.onclick=ev=>{ev.preventDefault();run(b,u,e)};
     };
     show();

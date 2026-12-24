@@ -449,6 +449,10 @@ html[lang=uz] .til [data-til=uz],html[lang=ru] .til [data-til=ru]{opacity:1}
 .tm-ban-s{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tm-ban-s div{display:flex;flex-direction:column;gap:2px;padding:16px 14px;border-radius:var(--r2,10px);background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--rule)}
 .tm-ban-s b{font:800 clamp(22px,3vw,30px)/1 var(--disp)}.tm-ban-s span{color:var(--mut);font-size:13px}
+.en-lv{display:flex;width:fit-content;justify-self:start;align-self:flex-start;gap:4px;padding:4px;margin:0 0 16px;border:1px solid var(--rule);border-radius:12px;background:var(--panel,transparent)}
+.en-lv a{min-width:64px;padding:9px 16px;border-radius:9px;text-align:center;font-weight:700;color:var(--mut);text-decoration:none}
+.en-lv a:hover{color:var(--ink)}
+.en-lv a.on{background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#1a0b04}
 @media(max-width:600px){.en-uz{flex-wrap:wrap}.en-uz .ans{flex:1 0 100%;width:100%}.en-uz .btn{flex:1;justify-content:center;text-align:center}}
 @media(max-width:760px){.tm-ban{grid-template-columns:1fr;padding:22px;gap:20px}.tm-ban-s{gap:8px}.tm-ban-s div{padding:12px 10px}}
 .tm-search{width:100%;max-width:520px;padding:12px 16px;border-radius:var(--r2,10px);border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px inherit}

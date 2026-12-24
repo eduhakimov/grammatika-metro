@@ -46,6 +46,7 @@ EXACT = [
     ('ent.js', '>← Mashqlar</a>', '>← Упражнения</a>'),
     ('ent.js', '"Avto-ovoz: "+', '"Автоозвучка: "+'),
     ('ent.js', '"yoqilgan"', '"вкл."'),
+    ('ent.js', 'aria-label="Daraja"', 'aria-label="Уровень"'),
     ('ent.js', '>Ishlangan: <b>', '>Выполнено: <b>'),
     ('ent.js', '>Mashqlar: ${bs', '>Упражнения: ${bs'),
     ('ent.js', '>Keyingi mashq</a>', '>Следующее упражнение</a>'),

@@ -3,11 +3,11 @@
 import json, os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, "mashq")); sys.dont_write_bytecode = True
-import a1
+import a1, a2
 
-LEVELS = [(1, a1)]
+LEVELS = [(1, a1, 'A1'), (2, a2, 'A2')]
 emap, nex, nq, bad = {}, 0, 0, []
-for b, mod in LEVELS:
+for b, mod, lv in LEVELS:
     out = {"R": [], "Rr": [], "u": []}
     for ui, (uz, ru, les, ruz, rru, exs) in enumerate(mod.U):
         out["R"].append(ruz); out["Rr"].append(rru); ex = []
@@ -22,12 +22,12 @@ for b, mod in LEVELS:
                 else:
                     if len(p) != 2 or (kind == 1) != ("___" in p[0]): bad.append((uz, line))
                     if kind == 2:  # berilgan so'zlar javobdagi so'zlar bilan bir xil bo'lsin
-                        f = lambda s: sorted(s.lower().replace("?", "").replace("/", " ").replace("'s ", " is ").replace("isn't", "is not").replace("aren't", "are not").replace("weren't", "were not").split())
+                        f = lambda s: sorted(s.lower().replace("he's been", "he has been").replace("she's just", "she has just").replace(",", "").replace("?", "").replace("/", " ").replace("'s ", " is ").replace("isn't", "is not").replace("aren't", "are not").replace("weren't", "were not").split())
                         for a in p[1].split("|"):
                             if f(p[0].replace("teacher's", "teachers")) != f(a.replace("teacher's", "teachers").replace("'s got", " has got")): bad.append((uz, line, a))
                     qs.append([n, p[0], kind, 0, p[1]])
             ex.append([t, "", tr, ins, ui, qs, 0, 0, insr]); nex += 1; nq += len(qs)
-            for l in les: emap.setdefault(l, []).append([b, ui, ei, uz + " · " + t, ru + " · " + tr])
+            for l in les: emap.setdefault(l, []).append([b, ui, ei, lv + " · " + uz + " · " + t, lv + " · " + ru + " · " + tr])
         out["u"].append({"id": str(ui + 1), "n": uz, "nr": ru, "ex": ex})
     json.dump(out, open(os.path.join(ROOT, f"mashq-{b}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 for x in bad: print("XATO", *x, sep=" | ")
