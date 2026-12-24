@@ -505,6 +505,17 @@ button.st{background:none;border:0;text-align:left;color:inherit;font:inherit;fo
 .rx-tiles{display:flex;flex-wrap:wrap;gap:8px}
 .rx-tile{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--rule);font:600 14px var(--mono)}
 .rx-tile i{color:var(--c);font-style:normal;font-weight:800}.rx-tile .o{color:var(--c)}
+.rx-rows{display:flex;flex-direction:column}
+.rx-r{display:grid;grid-template-columns:minmax(96px,34%) minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--rule);align-items:start}
+.rx-r:first-child{border-top:0;padding-top:0}.rx-r:last-child{padding-bottom:0}
+.rx-r.one{grid-template-columns:minmax(0,1fr)}
+.rx-r.one p{position:relative;padding-left:16px}.rx-r.one p::before{content:"";position:absolute;left:1px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--c)}
+.rx-r>b{font:700 14.5px/1.5 var(--body,inherit);color:color-mix(in srgb,var(--c) 72%,var(--ink));overflow-wrap:anywhere}
+.rx-r p{margin:0;font-size:15px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}.rx-r p+p{margin-top:4px}
+.rx-r p.to::before{content:"→";margin-right:8px;color:var(--c);font-weight:800}
+.rx-r .rx-chip{border-radius:10px;overflow-wrap:anywhere}
+.rx-c .en{white-space:normal;overflow-wrap:anywhere}
+.rx-tail{font:700 13.5px var(--body,inherit);color:color-mix(in srgb,var(--c) 72%,var(--ink))}
 .rx-tw{overflow-x:auto;border-radius:10px;border:1px solid var(--rule)}
 .rx-t{border-collapse:collapse;width:100%;font-size:14px}
 .rx-t th{background:color-mix(in srgb,var(--c) 18%,var(--card));text-align:left;padding:8px 10px;font-weight:700;white-space:nowrap}
@@ -536,7 +547,7 @@ button.st{background:none;border:0;text-align:left;color:inherit;font:inherit;fo
 .top .eh-kt:hover,.top .eh-kt:focus-visible{background:var(--soft);outline:none}
 .top .eh-kt svg{width:19px!important;height:19px!important;vertical-align:0!important}
 @media(prefers-reduced-motion:reduce){.rx-c,.tm-pn{animation:none}.st.tm-st::after{transition:none}}
-@media(max-width:560px){.rx-c{padding:14px 12px 14px 17px}.tm-row{flex-wrap:wrap}.tm-row em{margin-left:auto}}
+@media(max-width:560px){.rx-r{grid-template-columns:minmax(0,1fr)}.rx-c{padding:14px 12px 14px 17px}.tm-row{flex-wrap:wrap}.tm-row em{margin-left:auto}}
 
 .tm-no{color:var(--mut)}
 .tm-l{display:inline-block;width:1.7em;font:700 12.5px var(--mono);color:var(--mut)}

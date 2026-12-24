@@ -505,6 +505,17 @@ button.st{background:none;border:0;text-align:left;color:inherit;font:inherit;fo
 .rx-tiles{display:flex;flex-wrap:wrap;gap:8px}
 .rx-tile{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--rule);font:600 14px var(--mono)}
 .rx-tile i{color:var(--c);font-style:normal;font-weight:800}.rx-tile .o{color:var(--c)}
+.rx-rows{display:flex;flex-direction:column}
+.rx-r{display:grid;grid-template-columns:minmax(96px,34%) minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--rule);align-items:start}
+.rx-r:first-child{border-top:0;padding-top:0}.rx-r:last-child{padding-bottom:0}
+.rx-r.one{grid-template-columns:minmax(0,1fr)}
+.rx-r.one p{position:relative;padding-left:16px}.rx-r.one p::before{content:"";position:absolute;left:1px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--c)}
+.rx-r>b{font:700 14.5px/1.5 var(--body,inherit);color:color-mix(in srgb,var(--c) 72%,var(--ink));overflow-wrap:anywhere}
+.rx-r p{margin:0;font-size:15px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}.rx-r p+p{margin-top:4px}
+.rx-r p.to::before{content:"→";margin-right:8px;color:var(--c);font-weight:800}
+.rx-r .rx-chip{border-radius:10px;overflow-wrap:anywhere}
+.rx-c .en{white-space:normal;overflow-wrap:anywhere}
+.rx-tail{font:700 13.5px var(--body,inherit);color:color-mix(in srgb,var(--c) 72%,var(--ink))}
 .rx-tw{overflow-x:auto;border-radius:10px;border:1px solid var(--rule)}
 .rx-t{border-collapse:collapse;width:100%;font-size:14px}
 .rx-t th{background:color-mix(in srgb,var(--c) 18%,var(--card));text-align:left;padding:8px 10px;font-weight:700;white-space:nowrap}
@@ -536,7 +547,7 @@ button.st{background:none;border:0;text-align:left;color:inherit;font:inherit;fo
 .top .eh-kt:hover,.top .eh-kt:focus-visible{background:var(--soft);outline:none}
 .top .eh-kt svg{width:19px!important;height:19px!important;vertical-align:0!important}
 @media(prefers-reduced-motion:reduce){.rx-c,.tm-pn{animation:none}.st.tm-st::after{transition:none}}
-@media(max-width:560px){.rx-c{padding:14px 12px 14px 17px}.tm-row{flex-wrap:wrap}.tm-row em{margin-left:auto}}
+@media(max-width:560px){.rx-r{grid-template-columns:minmax(0,1fr)}.rx-c{padding:14px 12px 14px 17px}.tm-row{flex-wrap:wrap}.tm-row em{margin-left:auto}}
 
 .tm-no{color:var(--mut)}
 .tm-l{display:inline-block;width:1.7em;font:700 12.5px var(--mono);color:var(--mut)}
@@ -1254,7 +1265,7 @@ function entBanner(){
   return `<section class="tm-ban en-ban"><div class="tm-ban-t"><p class="eyebrow">Enterprise Grammar</p><h2>Сначала правило, потом упражнение.</h2>
     <p class="lead">Учебники Enterprise 1–4: краткая теория каждой темы и её упражнения рядом. Везде есть кнопки прослушивания.</p>
     <div class="hero-act"><a class="btn pri" href="#enterprise">Открыть Enterprise</a></div></div>
-    <div class="tm-ban-s"><div><b>${ENTSTAT.ex}</b><span>mashq</span></div><div><b>${ENTSTAT.q.toLocaleString("en")}</b><span>savol</span></div><div><b>${done}</b><span>вы решили</span></div></div></section>`;
+    <div class="tm-ban-s"><div><b>${ENTSTAT.ex}</b><span>упр.</span></div><div><b>${ENTSTAT.q.toLocaleString("en")}</b><span>вопр.</span></div><div><b>${done}</b><span>вы решили</span></div></div></section>`;
 }
 function entMore(id){
   const l=ENTMAP[id];if(!l)return "";
@@ -1295,30 +1306,78 @@ const ENT_PAL=["#FF6B35","#5FD3A0","#F2B84B","#B58CFF","#4FB3FF","#FF7AA8"];
 const ENT_AUX=/^(am|is|are|was|were|be|been|being|have|has|had|having|will|would|shall|should|can|could|may|might|must|do|does|did|don't|doesn't|didn't|not|n't|won't|to|used to|going to)$/i;
 const entFormula=f=>f.split(/\s*\+\s*/).map(p=>{const q=p.trim();if(!q)return "";const cls=/^(V\d|V$|-ing|-ed|-s|-es|verb|infinitive|base|bare|past participle|participle|\(?V)/i.test(q)?"fv":ENT_AUX.test(q.replace(/\/.*/,""))||ENT_AUX.test(q)?"fa":/^(subject|ega|S|noun|ot|adj|sifat|object|to'ldiruvchi)/i.test(q)?"fs":"fo";return `<span class="fx ${cls}">${entEsc(q)}</span>`}).filter(Boolean).join('<i class="fp">+</i>');
 const ENW=new Set("am is are was were be been have has had do does did will would shall should can could may might must a an the some any no much many few little in on at to by for with from of up out off over under about who whom whose which what when where why how this that these those i me he him she her it we us they them my your his its our their mine yours ours theirs myself yourself himself herself itself ourselves themselves yourselves one ones each every all both either neither other another more most less least too enough very quite so such as like than if unless while until before after since during already yet just ever never still always often usually sometimes not n't don't doesn't didn't isn't aren't wasn't weren't won't can't couldn't shouldn't mustn't needn't".split(" "));
-const entInl=s=>entEsc(s).replace(/\(([^()]{1,60})\)/g,(m,x)=>/[A-Za-z]/.test(x)&&!RX_UZ.test(x)?`<span class="en">(${x})</span>`:m).replace(/\b[A-Za-z']+(?:\s*\/\s*[A-Za-z']+)+/g,m=>m.split(/\s*\/\s*/).every(w=>ENW.has(w.toLowerCase()))?`<span class="en">${m}</span>`:m).replace(/(-ing|-ed|-s\/-es|V3|V1|V2)\b/g,'<span class="en">$1</span>');
+const entInl=s=>entEsc(s).replace(/\s*→\s*/g," → ").replace(/\(([^()]{1,60})\)/g,(m,x)=>/[A-Za-z]/.test(x)&&!RX_UZ.test(x)?`<span class="en">(${x})</span>`:m).replace(/\b[A-Za-z']+(?:\s*\/\s*[A-Za-z']+)+/g,m=>m.split(/\s*\/\s*/).every(w=>ENW.has(w.toLowerCase()))?`<span class="en">${m}</span>`:m).replace(/(-ing|-ed|-s\/-es|V3|V1|V2)\b/g,'<span class="en">$1</span>');
 const NEG=/(ishlatilmaydi|olmaydi|bo'lmaydi|mumkin emas|ishlatib bo'lmaydi|ishlatmang|qo'llanmaydi|kelmaydi|qo'yilmaydi)/i;
 function entTable(rows){
   const cells=rows.map(r=>r.split("|").map(c=>c.trim()));
   const hd=cells[0],body=cells.slice(1);
   return `<div class="rx-tw"><table class="rx-t"><thead><tr>${hd.map(c=>`<th>${entInl(c)}</th>`).join("")}</tr></thead><tbody>${body.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' class="k"':""}>${entInl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
+// matnni qavs tashqarisidagi belgi bo'yicha bo'lish
+function entTop(s,test){
+  const o=[];let d=0,a=0;
+  for(let i=0;i<s.length;i++){const c=s[i];if(c==="(")d++;else if(c===")")d=Math.max(0,d-1);else if(!d&&test(s,i)){o.push(s.slice(a,i+1));a=i+1}}
+  o.push(s.slice(a));return o.map(x=>x.trim()).filter(Boolean);
+}
+// uzun qoida matni -> "kalit | izoh" qatorlari va so'z belgilari
+function entRows(body){
+  const segs=entTop(body,(s,i)=>s[i]===";"||(s[i]==="."&&/\s/.test(s[i+1]||"")&&!/^\s\(/.test(s.slice(i+1,i+3))&&!/(^|[\s(.])[a-z]$/i.test(s.slice(0,i)))||(/[!?]/.test(s[i])&&/^\s["A-Z]/.test(s.slice(i+1,i+3)))).reduce((o,x)=>{
+      x=x.replace(/[;.]$/,m=>m==="."&&/\s[a-z']+ [a-z']+/i.test(x)&&!/[—:+=]/.test(x)?".":"").trim();if(!x)return o;
+      if(/^[→—–·\/]/.test(x)&&o.length)o[o.length-1]+=" "+x;else o.push(x);return o},[]);
+  const uzOut=x=>RX_UZ.test(x.replace(/\([^()]*\)/g,""));
+  const chips=v=>{
+    const it=entTop(v,(s,i)=>s[i]===",").map(x=>x.replace(/,$/,"").trim());let tail="";
+    if(/(^|, )[^,]*bilan tugasa/.test(v))return null;
+    const bare=x=>x.replace(/\([^()]*\)/g,""),L=it.length-1;
+    if(it.length<3||it.some((x,i)=>x.length>(i<L?58:95)||/[—;]|[.!?]\s/.test(bare(x))))return null;
+    it[L]=it[L].replace(/([^.])\.$/,"$1");
+    // ro'yxat oxiridagi umumiy qo'shimcha: "suggest + -ing", "want fe'llaridan keyin"
+    const p=it[L].match(/^([^+(]+?) (\+ .+)$/);
+    if(p&&it.slice(0,L).every(x=>!x.includes("+"))){it[L]=p[1];tail=p[2]}
+    else if(it.slice(0,L).every(x=>!uzOut(x))){const w=it[L].split(" "),n=w.findIndex((x,i)=>i&&/^(fe'l|sifat|ot(lar)?$|kabi|shakl|passivga|o'zgarmaydi|o'tmaydi|dan$|so'z)/.test(x));if(n>0){tail=w.slice(n).join(" ");it[L]=w.slice(0,n).join(" ")}}
+    if(!tail&&uzOut(it[0])&&!uzOut(it[1])&&!uzOut(it[2])&&!/^(modal|zamon)/.test(it[0]))return null;
+    return [it,tail]};
+  const val=v=>{const c=chips(v);return c?`<div class="rx-sig">${c[0].map(x=>`<span class="rx-chip">${entInl(x)}</span>`).join("")}${c[1]?`<span class="rx-tail">${entInl(c[1])}</span>`:""}</div>`:`<p>${entInl(v)}</p>`};
+  const rows=segs.flatMap(s=>{const q=entTop(s,(x,i)=>x[i]===",").map(x=>x.replace(/,$/,""));return q.length>1&&q.every(x=>/\s—\s/.test(x))?q:[s]}).map(s=>{
+    let m=s.match(/^([^()+]{2,40}?) \+ ([^/]*?) \/ \+ (.+)$/);
+    if(m)return [m[1],`<p>${entInl("+ "+m[2])}</p><p>${entInl("+ "+m[3])}</p>`];
+    let k=entTop(s,(q,i)=>/^\s[—–]\s/.test(q.slice(i,i+3)));
+    if(k.length>1&&k[0].length<=72)return [k[0],val(s.slice(s.indexOf(k[0])+k[0].length).replace(/^\s*[—–]\s*/,""))];
+    k=entTop(s,(q,i)=>q[i]===":"&&/\s/.test(q[i+1]||""));
+    if(k.length>1&&k[0].length<=120)return [k[0].replace(/:$/,""),val(s.slice(s.indexOf(k[0])+k[0].length).trim())];
+    m=s.match(/^([^()]{2,48}) \(([^()]{3,140})\)$/);
+    if(m)return [m[1],`<p>${entInl(m[2])}</p>`];
+    m=s.match(/^([^→"]{1,48}?)\s*→\s*([^→"]+)$/);
+    if(m)return [m[1],`<p class="to">${entInl(m[2])}</p>`];
+    return ["",val(s)];
+  });
+  if(rows.length<2&&!/rx-chip/.test(rows.map(r=>r[1]).join("")))return "";
+  return `<div class="rx-rows">${rows.map(([k,v])=>`<div class="rx-r${k?"":" one"}">${k?`<b>${entInl(k)}</b>`:""}<div>${v}</div></div>`).join("")}</div>`;
+}
 function entBullet(raw,ci){
   let t=raw.replace(/^•\s*/,"").trim(),sig=[],ex=[],tiles=[],formula="",title="",tab="";
   // jadval satrlari ("a | b | c")
   const lines=t.split("\n"),rest=[],tr=[];
-  lines.forEach(l=>{if(/\s\|\s/.test(l))tr.push(l);else if(/^\s{2,}\S.* — /.test(l)){const p=l.trim().split(" — ");ex.push([p[0],p.slice(1).join(" — ")])}else rest.push(l)});
+  lines.forEach(l=>{if(/\s\|\s/.test(l))tr.push(l);else if(/^\s{2,}\S.* — /.test(l)){const p=l.trim().split(" — ");const h=p.length>3&&p.length%2===0?p.length/2:1;ex.push([p.slice(0,h).join(" — "),p.slice(h).join(" — ")])}else rest.push(l)});
   if(tr.length>1)tab=entTable(tr);else if(tr.length)rest.push(tr.join("\n"));
-  t=rest.join(" ").replace(/\s+/g," ").trim();
+  // birinchi satr nuqtasiz va qisqa bo'lsa, u sarlavha
+  const rl=rest.map(l=>l.replace(/\s+/g," ").trim().replace(/^[–-]\s+/,"")).filter(Boolean);let hd1=false;
+  if(rl.length>1&&rl[0].length<=60&&!/[.!?:;,]$/.test(rl[0])){title=rl.shift();hd1=true}
+  t=rl.map((l,i)=>i<rl.length-1&&!/[.!?:;,]$/.test(l)?l+".":l).join(" ").trim();
   // signal so'zlar
   t=t.replace(/(Vaqt so'zlari|Signal so'zlar|Kalit so'zlar|Vaqt ravishlari|Signal)\s*:\s*([^.]*(?:\.[a-z]\.)?[^.]*)\.?/gi,(m,h,l)=>{l.split(/\s*,\s*/).forEach(x=>{x=x.trim();if(x&&x.length<40)sig.push(x)});return ""});
   // sarlavha: birinchi " — " yoki ": "
-  const m=t.match(/^(.{2,80}?)(\s[—–]\s|:\s)(.*)$/);
+  const m=hd1?null:t.match(/^(.{2,80}?)(\s[—–]\s|:\s)(.*)$/);
   if(m&&!/[.!?]\s/.test(m[1])){title=m[1];t=m[3]}
   const fm=title.match(/\(([^()]*(?:\+|V\d|-ing)[^()]*)\)/);
   if(fm){formula=fm[1];title=title.replace(fm[0],"").trim()}
   else{const f2=t.match(/^\(([^()]*(?:\+|V\d|-ing)[^()]*)\)\s*[—–:-]?\s*/);if(f2){formula=f2[1];t=t.slice(f2[0].length)}}
   // a → b juftliklari
-  t=t.replace(/((?:[A-Za-z']+\s\+\s)?-?[A-Za-z']+(?:\s[A-Za-z']+)?)\s*→\s*(-?[A-Za-z']+(?:\s[A-Za-z']+)?)/g,(m,a,b)=>{tiles.push([a,b]);return ""});
+  { const AR=/((?:[A-Za-z']+\s\+\s)?-?[A-Za-z']+(?:\s[A-Za-z']+)?)\s*→\s*(-?[A-Za-z']+(?:\s[A-Za-z']+){0,2})/g,am=[...t.matchAll(AR)],
+      // "can→could/…", "hozir → to + V", "a → b → c" bo'lsa hammasi matn (qator) bo'lib qoladi
+      hard=x=>/([\/\w'→]|→\s)$/.test(t.slice(0,x.index))||/^\s*([\/+→]|[\w'])/.test(t.slice(x.index+x[0].length)),
+      soft=x=>/^\s*\(/.test(t.slice(x.index+x[0].length))||(RX_UZ.test(x[1])&&!/^undosh/.test(x[1]))||(RX_UZ.test(x[2])&&!/^go/.test(x[2]));
+    if(!am.some(hard))am.filter(x=>!soft(x)).reverse().forEach(x=>{tiles.unshift([x[1],x[2]]);t=t.slice(0,x.index)+t.slice(x.index+x[0].length)}) }
   // So'z (ma'no) ro'yxati -> plitkalar
   { const WM=/(?<![A-Za-z'])([A-Z][A-Za-z']*(?: [A-Za-z']+){0,2}) \(([^()A-Z][^()]{2,40})\)/g,fw=[...t.matchAll(WM)].filter(x=>!ENW.has(x[1].toLowerCase())||/^[A-Z]/.test(x[1]));
     if(fw.length>=4){fw.forEach(x=>tiles.push([x[1],x[2]]));let u=t;fw.forEach(x=>{u=u.replace(x[0],"")});t=u.replace(/(^|[.:]) *[,;] */g,"$1 ").replace(/\s*,\s*(?=[,.;]|$)/g,"").replace(/\s+/g," ").trim()} }
@@ -1328,10 +1387,10 @@ function entBullet(raw,ci){
   { const PR=/(?<![A-Za-z'–-]\s)\b([A-Za-z']{2,14})\s[–-]\s([A-Za-z']{2,14})\b(?!\s[–-]\s)/g,found=[...t.matchAll(PR)].filter(x=>!RX_UZ.test(x[1])&&!RX_UZ.test(x[2])&&!ENW.has(x[1].toLowerCase()));
     if(found.length>=3){found.forEach(x=>tiles.push([x[1],x[2]]));let u=t;found.forEach(x=>{u=u.replace(x[0],"")});t=u.replace(/\(\s*[,;\s]*\)/g,"").replace(/\s*,\s*(?=[,.;)]|$)/g,"").replace(/\s+/g," ")} }
   // ikki nuqtadan keyingi inglizcha gap -> misol
-  t=t.replace(/:\s+([A-Z][^.!?:]{6,120}[.!?])/g,(m,x)=>entIsEn(x)?(ex.push([x,""]),": "):m).replace(/:\s*(?=[.:]|$)/g,"");
+  t=t.replace(/:\s+([A-Z][^.!?:()]{6,120}[.!?])(?!\s*[—–→)])/g,(m,x)=>entIsEn(x)?(ex.push([x,""]),". "):m).replace(/:\s*(?=[.:]|$)/g,"").replace(/\.\s*\.\s/g,". ");
   // misol gaplar: qavs ichida yoki gap sifatida
   t=t.replace(/\(([^()]{8,200})\)/g,(m,x)=>{if(entIsEn(x)){x.split(/\s*;\s*|(?<=[.!?])\s+(?=[A-Z])/).forEach(y=>ex.push([y.replace(/^e\.g\.\s*/i,""),""]));return ""}return m});
-  const sents=t.split(/(?<=[.!?])\s+/).filter(Boolean),keep=[],dq=[];
+  const sents=t.split(/(?<=[.!?])\s+(?![—–→·\/])/).filter(Boolean),keep=[],dq=[];
   sents.forEach(s=>{if(entIsEn(s)&&s.length<160)ex.push([s.replace(/[.]$/,m=>m),""]);else if(NEG.test(s))dq.push(s);else keep.push(s)});
   let body=keep.join(" ").replace(/:\s*[,;]\s*/g,": ").replace(/^[\s.,;:]+$/,"").replace(/\(\s*[.,_…\s]*\)/g,"").replace(/\s*[;:,]\s*(?=[;:,.]|$)/g,"").replace(/\s+([.,;:])/g,"$1").replace(/[;,:]\s*$/,"").trim(),list=[];
   { // 6 va undan ortiq qisqa inglizcha so'zlar ro'yxati -> chiplar
@@ -1341,20 +1400,27 @@ function entBullet(raw,ci){
   }
   const c=ENT_PAL[ci%ENT_PAL.length];
   const secs=[];
-  if(body)secs.push(`<p class="rx-p">${entInl(body)}</p>`);
+  if(body){
+    // sarlavha " — " dan olingan, lekin qolgan qismda ham shunday juftlar bo'lsa, u birinchi qatorga qaytadi
+    let b2=body;const plain=!tiles.length&&!list.length&&!tab&&!ex.length&&!sig.length&&!dq.length,kd=/[—–]/.test(m?m[2]:"");
+    if(kd&&title&&!formula&&/[;.]\s[^;.()]{2,72}\s—\s/.test(body)){b2=title+" — "+body}
+    const rw=b2.length>=(plain?90:150)?entRows(b2):"";
+    if(rw&&b2!==body)title="";
+    secs.push(rw||`<p class="rx-p">${entInl(body)}</p>`);
+  }
   if(list.length)secs.push(`<div class="rx-sig">${list.map(x=>`<span class="rx-chip">${entEsc(x)}</span>`).join("")}</div>`);
   if(tiles.length)secs.push(`<div class="rx-tiles">${tiles.map(p=>`<span class="rx-tile">${p.map((x,k)=>(k?'<i>→</i>':'')+`<b${k?' class="o"':''}>${entEsc(x)}</b>`).join("")}</span>`).join("")}</div>`);
   if(tab)secs.push(tab);
   if(ex.length)secs.push(`<div class="rx-ex"><span class="rx-l"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg>Примеры</span>${ex.map(([e,u])=>`<div class="rx-e"><span class="rx-en">${entEsc(e)}</span>${u?`<span class="rx-uz">${entEsc(u)}</span>`:""}${typeof tmSpk==="function"?tmSpk(e):""}</div>`).join("")}</div>`);
   if(sig.length)secs.push(`<div class="rx-sig"><span class="rx-l"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Сигнальные слова</span>${sig.map(x=>`<span class="rx-chip">${entEsc(x)}</span>`).join("")}</div>`);
-  if(dq.length)secs.push(`<div class="rx-no"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg><div><b>Ehtiyot bo'ling</b>${dq.map(s=>`<p>${entInl(s)}</p>`).join("")}</div></div>`);
+  if(dq.length)secs.push(`<div class="rx-no"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg><div><b>Осторожно</b>${dq.map(s=>`<p>${entInl(s)}</p>`).join("")}</div></div>`);
   if(!secs.length)return "";
   return `<article class="rx-c" style="--c:${c};--d:${ci*55}ms">${title||formula?`<header class="rx-h"><h3>${entEsc(title||"Qoida")}</h3>${formula?`<div class="rx-f">${entFormula(formula)}</div>`:""}</header>`:""}${secs.join("")}</article>`;
 }
 function entRule(text){
   if(!text)return "";
   let tx=String(text),badge="";
-  if(tx.charCodeAt(0)===0x2063){tx=tx.slice(1);const i=tx.indexOf("\n");badge=`<div class="rx-badge">${entEsc(i<0?tx:tx.slice(0,i))}<small>Lingvix · qo'shimcha</small></div>`;tx=i<0?"":tx.slice(i+1)}
+  if(tx.charCodeAt(0)===0x2063){tx=tx.slice(1);const i=tx.indexOf("\n");badge=`<div class="rx-badge">${entEsc(i<0?tx:tx.slice(0,i))}<small>Lingvix · дополнение</small></div>`;tx=i<0?"":tx.slice(i+1)}
   const parts=tx.split(/\n(?=• )/).map(x=>x.trim()).filter(Boolean);
   const chunks=parts.length?parts:[tx];
   return `<div class="rx">${badge}<div class="rx-g">${chunks.map((c,i)=>entBullet(c,i)).join("")}</div></div>`;
@@ -1381,7 +1447,7 @@ function enterprise(arg){
   const unitLine=(b,u)=>{
     const U=ENT.d[b].u[u],gs=groups(U),id=b+"|"+u,o=gs.find((g,j)=>openK===id+"|"+j);
     const done=U.ex.filter((_,e)=>bestOf(b,u,e)!=null).length;
-    return `<div class="line en-line" style="--lc:${["#FF6B35","#5FD3A0","#F2B84B","#B58CFF"][(b-1)%4]}"><div class="line-h"><span class="badge">${/^\d+$/.test(U.id.slice(1))?U.id:U.id}</span><b>${entEsc(U.n.replace(/^Unit \d+ — /,"").replace(/^(Revision \d+) — .*/,"$1"))}</b><small>${done} / ${U.ex.length} mashq</small></div><div class="sts">${gs.map((g,j)=>{const bs=g.ix.map(e=>bestOf(b,u,e)).filter(x=>x!=null);return `<button class="st tm-st${o===g?" on":""}" type="button" data-k="${id}|${j}">${entEsc(g.t.length>34?g.t.slice(0,32)+"…":g.t)}<small>${g.ix.length} mashq${bs.length?" · "+Math.max(...bs)+"%":""}</small></button>`}).join("")}</div>${o?panel(b,u,o):""}</div>`;
+    return `<div class="line en-line" style="--lc:${["#FF6B35","#5FD3A0","#F2B84B","#B58CFF"][(b-1)%4]}"><div class="line-h"><span class="badge">${/^\d+$/.test(U.id.slice(1))?U.id:U.id}</span><b>${entEsc(U.n.replace(/^Unit \d+ — /,"").replace(/^(Revision \d+) — .*/,"$1"))}</b><small>${done} / ${U.ex.length} упр.</small></div><div class="sts">${gs.map((g,j)=>{const bs=g.ix.map(e=>bestOf(b,u,e)).filter(x=>x!=null);return `<button class="st tm-st${o===g?" on":""}" type="button" data-k="${id}|${j}">${entEsc(g.t.length>34?g.t.slice(0,32)+"…":g.t)}<small>${g.ix.length} упр.${bs.length?" · "+Math.max(...bs)+"%":""}</small></button>`}).join("")}</div>${o?panel(b,u,o):""}</div>`;
   };
   const menu=()=>{
     const allEx=n=>ENT.d[n]?ENT.d[n].u.reduce((a,u)=>a+u.ex.length,0):"";
@@ -1402,9 +1468,9 @@ function enterprise(arg){
     const tot=[1,2,3,4].reduce((a,b)=>a+(+allEx(b)||0),0);
     wrap(`<h1>Enterprise Grammar</h1>
     <p class="lead">Учебники Enterprise 1–4 по темам: нажмите станцию, сначала прочитайте короткое правило, затем выполняйте упражнения. В каждом вопросе есть кнопка прослушивания.</p>
-    <p class="qhint"><b>${ENTSTAT.ex}</b> mashq · <b>${ENTSTAT.q.toLocaleString("en")}</b> вопросов · Пройдено: <b>${Object.keys(P.best).filter(k=>k.startsWith("en|")).length} / ${ENTSTAT.ex}</b></p>
+    <p class="qhint"><b>${ENTSTAT.ex}</b> упр. · <b>${ENTSTAT.q.toLocaleString("en")}</b> вопросов · Пройдено: <b>${Object.keys(P.best).filter(k=>k.startsWith("en|")).length} / ${ENTSTAT.ex}</b></p>
     <input class="tm-search" id="ens" type="search" placeholder="Поиск упражнения: passive, conditionals, phrasal verbs…" autocomplete="off" aria-label="Mashq qidirish">
-    <div class="tm-tabs">${[1,2,3,4].map(b=>`<button class="card mode tm-tab${b===cur?" on":""}" type="button" data-b="${b}"><b>Enterprise ${b}</b><span>${ENT.d[b]?ENT.d[b].u.length+" разделов · "+allEx(b)+" mashq":["Начальный","Elementary","Pre-intermediate","Intermediate"][b-1]}</span></button>`).join("")}</div>
+    <div class="tm-tabs">${[1,2,3,4].map(b=>`<button class="card mode tm-tab${b===cur?" on":""}" type="button" data-b="${b}"><b>Enterprise ${b}</b><span>${ENT.d[b]?ENT.d[b].u.length+" разделов · "+allEx(b)+" упр.":["Начальный","Elementary","Pre-intermediate","Intermediate"][b-1]}</span></button>`).join("")}</div>
     <div id="enc"></div>`);
     $("#ens").value=query;$("#ens").oninput=e=>{query=e.target.value;paint()};
     $$(".tm-tab").forEach(b=>b.onclick=()=>{
@@ -1437,7 +1503,7 @@ function enterprise(arg){
     const fin=(ok,mine)=>{
       const q=Q[i];if(ok)sc++;else wrong.push([q,mine]);
       const full=entFull(ex,q),auto=canSpeak&&P.tmAuto!==false&&tmClean(full);
-      $(".qz-fb",host).innerHTML=`<div class="fb ${ok?"ok":"bad"} anf"><b>${ok?"Верно!":"Ошибка"}</b>${ok?"":`<span>Правильный ответ: <code>${entEsc(shown(q))}</code></span>`}</div><div class="tm-nxr"><button class="btn pri" id="nx" type="button"${auto?" disabled":""}>${i+1<Q.length?"Keyingisi":"Посмотреть результат"}</button>${tmSpk(full)}</div>`;
+      $(".qz-fb",host).innerHTML=`<div class="fb ${ok?"ok":"bad"} anf"><b>${ok?"Верно!":"Ошибка"}</b>${ok?"":`<span>Правильный ответ: <code>${entEsc(shown(q))}</code></span>`}</div><div class="tm-nxr"><button class="btn pri" id="nx" type="button"${auto?" disabled":""}>${i+1<Q.length?"Дальше":"Посмотреть результат"}</button>${tmSpk(full)}</div>`;
       const nb=$("#nx",host);nb.onclick=()=>{i++;show()};
       if(auto){tmSay(full);const lb=nb.textContent;nb.textContent="Воспроизведение…";tmWhenIdle(()=>{nb.disabled=false;nb.textContent=lb;nb.focus({preventScroll:true})},500,4000+full.length*110)}else nb.focus({preventScroll:true});
     };
@@ -1483,7 +1549,7 @@ function enterprise(arg){
       host.innerHTML=`<div class="res"><div class="big">${p}%</div><p>${sc} / ${Q.length} правильных ответов.${old!=null&&old>p?` Eng yaxshi natijangiz: ${old}%.`:p>(old||0)?" Yangi eng yaxshi natija!":""}</p>
       ${wrong.length?`<details class="tm-wr"><summary>Xato javoblar (${wrong.length})</summary>${wrong.map(([q,m])=>`<div class="tm-w"><p>${q[1]?entGap(q[1]):q[0]+"-й пропуск"}</p><span class="bad">${entEsc(m||"—")}</span> → <code>${entEsc(shown(q))}</code></div>`).join("")}</details>`:""}
       ${wrong.length?entLinks(b,u,[e],"Повторите теорию:")+(rule?`<p class="tm-th"><a href="#enterprise/${b}/${u}/${e}" id="rr">Посмотреть правило ещё раз</a></p>`:""):""}
-      <div class="hero-act"><button class="btn pri" id="ag" type="button">Пройти заново</button>${nx>=0?`<a class="btn" href="#enterprise/${b}/${u}/${nx}">Keyingi mashq</a>`:""}<button class="btn" id="mn" type="button">Список упражнений</button></div></div>`;
+      <div class="hero-act"><button class="btn pri" id="ag" type="button">Пройти заново</button>${nx>=0?`<a class="btn" href="#enterprise/${b}/${u}/${nx}">Следующее упражнение</a>`:""}<button class="btn" id="mn" type="button">Список упражнений</button></div></div>`;
       $("#ag").onclick=()=>run(b,u,e);$("#mn").onclick=()=>{cur=b;history.replaceState(null,"","#enterprise/"+b);menu()};
       const rr=$("#rr");if(rr)rr.onclick=ev=>{ev.preventDefault();run(b,u,e)};
     };
@@ -1872,7 +1938,7 @@ function tmBanner(){
   return `<section class="tm-ban"><div class="tm-ban-t"><p class="eyebrow">Test Master</p><h2>Изучи теорию и сразу решай тест.</h2>
     <p class="lead">В конце каждой станции — тесты по этой теме. Если ошибётесь, мы подскажем, какой урок повторить.</p>
     <div class="hero-act"><a class="btn pri" href="#testmaster">Открыть тесты</a></div></div>
-    <div class="tm-ban-s"><div><b>${TMSTAT.t}</b><span>test</span></div><div><b>${TMSTAT.q.toLocaleString("en")}</b><span>savol</span></div><div><b>${done}</b><span>вы решили</span></div></div></section>`;
+    <div class="tm-ban-s"><div><b>${TMSTAT.t}</b><span>test</span></div><div><b>${TMSTAT.q.toLocaleString("en")}</b><span>вопр.</span></div><div><b>${done}</b><span>вы решили</span></div></div></section>`;
 }
 function home(){
   const d=doneCount(),next=(!d&&byId[P.start])||LESSONS.find(l=>!P.done[l.id])||LESSONS[0];
@@ -1955,7 +2021,7 @@ function lesson(id){
     ["Упражнение",`<section class="blk"><h2>Упражнения</h2><div id="qz"></div></section>`+tmMore(id)+entMore(id)]
   ].filter(Boolean);
   app.innerHTML=`<article class="lesson${P.all?" showall":""}" style="--lc:${ln.c}"><a class="back" href="#home">← Назад к карте</a>
-  <header class="l-head"><span class="l-line"><span class="badge">${ln.n}</span> ${ln.t} · ${inLine.indexOf(L)+1}-bekat</span><h1>${L.t}</h1><p class="lead">${L.s}</p></header>
+  <header class="l-head"><span class="l-line"><span class="badge">${ln.n}</span> ${ln.t} · ${inLine.indexOf(L)+1}-я станция</span><h1>${L.t}</h1><p class="lead">${L.s}</p></header>
   <div class="l-bar"><div class="stepper" id="stp">${steps.map((s,i)=>`<button type="button" data-i="${i}"><i>${i+1}</i>${s[0]}</button>`).join("")}<button type="button" class="all" id="allb"></button></div>
   <div class="focusbar"><span>Обратите внимание:</span><button type="button" class="fa on" data-r="">все</button><button type="button" class="g gs" data-r="s">подлежащее</button><button type="button" class="g ga" data-r="a">вспомогательный глагол</button><button type="button" class="g gv" data-r="v">основной глагол</button><button type="button" class="g gn" data-r="n">отрицание</button><button type="button" class="g go" data-r="o">дополнение</button><button type="button" class="g gp" data-r="p">место</button><button type="button" class="g gt" data-r="t">время</button></div></div>
   ${steps.map((s,i)=>`<div class="stp" data-i="${i}">${s[1]}<div class="stp-nav">${i?`<button class="btn" type="button" data-go="${i-1}">← ${steps[i-1][0]}</button>`:"<span></span>"}${i<steps.length-1?`<button class="btn pri" type="button" data-go="${i+1}">Следующий шаг: ${steps[i+1][0]} →</button>`:""}</div></div>`).join("")}
@@ -2432,7 +2498,7 @@ function testmaster(arg){
     const fin=(ok,right,mine)=>{
       if(ok)sc++;else wrong.push([t.q[i],mine]);
       const qq=t.q[i],full=tmFull(t,qq),auto=canSpeak&&P.tmAuto!==false&&tmClean(full);
-      $(".qz-fb",host).innerHTML=`<div class="fb ${ok?"ok":"bad"} anf"><b>${ok?"Верно!":"Ошибка"}</b>${ok?"":`<span>Правильный ответ: <code>${esc(right)}</code></span>`}</div><div class="tm-nxr"><button class="btn pri" id="nx" type="button"${auto?" disabled":""}>${i+1<t.q.length?"Keyingisi":"Посмотреть результат"}</button>${tmSpk(full)}</div>`;
+      $(".qz-fb",host).innerHTML=`<div class="fb ${ok?"ok":"bad"} anf"><b>${ok?"Верно!":"Ошибка"}</b>${ok?"":`<span>Правильный ответ: <code>${esc(right)}</code></span>`}</div><div class="tm-nxr"><button class="btn pri" id="nx" type="button"${auto?" disabled":""}>${i+1<t.q.length?"Дальше":"Посмотреть результат"}</button>${tmSpk(full)}</div>`;
       const b=$("#nx",host);b.onclick=()=>{i++;show()};
       if(auto){tmSay(full);const lb=b.textContent;b.textContent="Воспроизведение…";tmWhenIdle(()=>{b.disabled=false;b.textContent=lb;b.focus({preventScroll:true})},500,4000+full.length*110)}else b.focus({preventScroll:true});
     };

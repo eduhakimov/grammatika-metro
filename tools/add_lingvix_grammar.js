@@ -6,7 +6,7 @@ const root=path.join(__dirname,'..');
 global.window={GR:[]};
 for(let i=1;i<=6;i++)eval(fs.readFileSync(path.join(__dirname,'lingvix-grammar','data-'+i+'.js'),'utf8'));
 const GR=window.GR;
-const txt=h=>h.replace(/<\/table>/g,'\n\n').replace(/<tr>/g,'\n').replace(/<\/t[hd]>/g,' | ').replace(/<br\s*\/?>/g,'\n').replace(/<\/p>|<\/div>/g,'\n').replace(/<[^>]+>/g,'')
+const txt=h=>h.replace(/<\/table>/g,'\n\n').replace(/<tr>/g,'\n').replace(/<\/t[hd]>/g,' | ').replace(/<br\s*\/?>/g,'\n').replace(/<\/p>|<\/div>|<\/li>/g,'\n').replace(/<[^>]+>/g,'')
   .replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/[ \t]*\|[ \t]*\n/g,'\n').replace(/ \| +\|/g,' | ').replace(/\n[ \t]*\|[ \t]*/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 const hint=s=>s.replace(/\(([^()]*[a-zA-Z'][^()]*)\)/g,'[$1]'); // blankdan keyingi "(" regex'ga ilinib qolmasin
 const MARK='⁣'; // ko'rinmas belgi: shu belgi bilan boshlangan qoidalar qayta ishga tushirilganda almashtiriladi

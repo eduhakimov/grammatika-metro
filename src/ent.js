@@ -60,30 +60,78 @@ const ENT_PAL=["#FF6B35","#5FD3A0","#F2B84B","#B58CFF","#4FB3FF","#FF7AA8"];
 const ENT_AUX=/^(am|is|are|was|were|be|been|being|have|has|had|having|will|would|shall|should|can|could|may|might|must|do|does|did|don't|doesn't|didn't|not|n't|won't|to|used to|going to)$/i;
 const entFormula=f=>f.split(/\s*\+\s*/).map(p=>{const q=p.trim();if(!q)return "";const cls=/^(V\d|V$|-ing|-ed|-s|-es|verb|infinitive|base|bare|past participle|participle|\(?V)/i.test(q)?"fv":ENT_AUX.test(q.replace(/\/.*/,""))||ENT_AUX.test(q)?"fa":/^(subject|ega|S|noun|ot|adj|sifat|object|to'ldiruvchi)/i.test(q)?"fs":"fo";return `<span class="fx ${cls}">${entEsc(q)}</span>`}).filter(Boolean).join('<i class="fp">+</i>');
 const ENW=new Set("am is are was were be been have has had do does did will would shall should can could may might must a an the some any no much many few little in on at to by for with from of up out off over under about who whom whose which what when where why how this that these those i me he him she her it we us they them my your his its our their mine yours ours theirs myself yourself himself herself itself ourselves themselves yourselves one ones each every all both either neither other another more most less least too enough very quite so such as like than if unless while until before after since during already yet just ever never still always often usually sometimes not n't don't doesn't didn't isn't aren't wasn't weren't won't can't couldn't shouldn't mustn't needn't".split(" "));
-const entInl=s=>entEsc(s).replace(/\(([^()]{1,60})\)/g,(m,x)=>/[A-Za-z]/.test(x)&&!RX_UZ.test(x)?`<span class="en">(${x})</span>`:m).replace(/\b[A-Za-z']+(?:\s*\/\s*[A-Za-z']+)+/g,m=>m.split(/\s*\/\s*/).every(w=>ENW.has(w.toLowerCase()))?`<span class="en">${m}</span>`:m).replace(/(-ing|-ed|-s\/-es|V3|V1|V2)\b/g,'<span class="en">$1</span>');
+const entInl=s=>entEsc(s).replace(/\s*→\s*/g," → ").replace(/\(([^()]{1,60})\)/g,(m,x)=>/[A-Za-z]/.test(x)&&!RX_UZ.test(x)?`<span class="en">(${x})</span>`:m).replace(/\b[A-Za-z']+(?:\s*\/\s*[A-Za-z']+)+/g,m=>m.split(/\s*\/\s*/).every(w=>ENW.has(w.toLowerCase()))?`<span class="en">${m}</span>`:m).replace(/(-ing|-ed|-s\/-es|V3|V1|V2)\b/g,'<span class="en">$1</span>');
 const NEG=/(ishlatilmaydi|olmaydi|bo'lmaydi|mumkin emas|ishlatib bo'lmaydi|ishlatmang|qo'llanmaydi|kelmaydi|qo'yilmaydi)/i;
 function entTable(rows){
   const cells=rows.map(r=>r.split("|").map(c=>c.trim()));
   const hd=cells[0],body=cells.slice(1);
   return `<div class="rx-tw"><table class="rx-t"><thead><tr>${hd.map(c=>`<th>${entInl(c)}</th>`).join("")}</tr></thead><tbody>${body.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' class="k"':""}>${entInl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
+// matnni qavs tashqarisidagi belgi bo'yicha bo'lish
+function entTop(s,test){
+  const o=[];let d=0,a=0;
+  for(let i=0;i<s.length;i++){const c=s[i];if(c==="(")d++;else if(c===")")d=Math.max(0,d-1);else if(!d&&test(s,i)){o.push(s.slice(a,i+1));a=i+1}}
+  o.push(s.slice(a));return o.map(x=>x.trim()).filter(Boolean);
+}
+// uzun qoida matni -> "kalit | izoh" qatorlari va so'z belgilari
+function entRows(body){
+  const segs=entTop(body,(s,i)=>s[i]===";"||(s[i]==="."&&/\s/.test(s[i+1]||"")&&!/^\s\(/.test(s.slice(i+1,i+3))&&!/(^|[\s(.])[a-z]$/i.test(s.slice(0,i)))||(/[!?]/.test(s[i])&&/^\s["A-Z]/.test(s.slice(i+1,i+3)))).reduce((o,x)=>{
+      x=x.replace(/[;.]$/,m=>m==="."&&/\s[a-z']+ [a-z']+/i.test(x)&&!/[—:+=]/.test(x)?".":"").trim();if(!x)return o;
+      if(/^[→—–·\/]/.test(x)&&o.length)o[o.length-1]+=" "+x;else o.push(x);return o},[]);
+  const uzOut=x=>RX_UZ.test(x.replace(/\([^()]*\)/g,""));
+  const chips=v=>{
+    const it=entTop(v,(s,i)=>s[i]===",").map(x=>x.replace(/,$/,"").trim());let tail="";
+    if(/(^|, )[^,]*bilan tugasa/.test(v))return null;
+    const bare=x=>x.replace(/\([^()]*\)/g,""),L=it.length-1;
+    if(it.length<3||it.some((x,i)=>x.length>(i<L?58:95)||/[—;]|[.!?]\s/.test(bare(x))))return null;
+    it[L]=it[L].replace(/([^.])\.$/,"$1");
+    // ro'yxat oxiridagi umumiy qo'shimcha: "suggest + -ing", "want fe'llaridan keyin"
+    const p=it[L].match(/^([^+(]+?) (\+ .+)$/);
+    if(p&&it.slice(0,L).every(x=>!x.includes("+"))){it[L]=p[1];tail=p[2]}
+    else if(it.slice(0,L).every(x=>!uzOut(x))){const w=it[L].split(" "),n=w.findIndex((x,i)=>i&&/^(fe'l|sifat|ot(lar)?$|kabi|shakl|passivga|o'zgarmaydi|o'tmaydi|dan$|so'z)/.test(x));if(n>0){tail=w.slice(n).join(" ");it[L]=w.slice(0,n).join(" ")}}
+    if(!tail&&uzOut(it[0])&&!uzOut(it[1])&&!uzOut(it[2])&&!/^(modal|zamon)/.test(it[0]))return null;
+    return [it,tail]};
+  const val=v=>{const c=chips(v);return c?`<div class="rx-sig">${c[0].map(x=>`<span class="rx-chip">${entInl(x)}</span>`).join("")}${c[1]?`<span class="rx-tail">${entInl(c[1])}</span>`:""}</div>`:`<p>${entInl(v)}</p>`};
+  const rows=segs.flatMap(s=>{const q=entTop(s,(x,i)=>x[i]===",").map(x=>x.replace(/,$/,""));return q.length>1&&q.every(x=>/\s—\s/.test(x))?q:[s]}).map(s=>{
+    let m=s.match(/^([^()+]{2,40}?) \+ ([^/]*?) \/ \+ (.+)$/);
+    if(m)return [m[1],`<p>${entInl("+ "+m[2])}</p><p>${entInl("+ "+m[3])}</p>`];
+    let k=entTop(s,(q,i)=>/^\s[—–]\s/.test(q.slice(i,i+3)));
+    if(k.length>1&&k[0].length<=72)return [k[0],val(s.slice(s.indexOf(k[0])+k[0].length).replace(/^\s*[—–]\s*/,""))];
+    k=entTop(s,(q,i)=>q[i]===":"&&/\s/.test(q[i+1]||""));
+    if(k.length>1&&k[0].length<=120)return [k[0].replace(/:$/,""),val(s.slice(s.indexOf(k[0])+k[0].length).trim())];
+    m=s.match(/^([^()]{2,48}) \(([^()]{3,140})\)$/);
+    if(m)return [m[1],`<p>${entInl(m[2])}</p>`];
+    m=s.match(/^([^→"]{1,48}?)\s*→\s*([^→"]+)$/);
+    if(m)return [m[1],`<p class="to">${entInl(m[2])}</p>`];
+    return ["",val(s)];
+  });
+  if(rows.length<2&&!/rx-chip/.test(rows.map(r=>r[1]).join("")))return "";
+  return `<div class="rx-rows">${rows.map(([k,v])=>`<div class="rx-r${k?"":" one"}">${k?`<b>${entInl(k)}</b>`:""}<div>${v}</div></div>`).join("")}</div>`;
+}
 function entBullet(raw,ci){
   let t=raw.replace(/^•\s*/,"").trim(),sig=[],ex=[],tiles=[],formula="",title="",tab="";
   // jadval satrlari ("a | b | c")
   const lines=t.split("\n"),rest=[],tr=[];
-  lines.forEach(l=>{if(/\s\|\s/.test(l))tr.push(l);else if(/^\s{2,}\S.* — /.test(l)){const p=l.trim().split(" — ");ex.push([p[0],p.slice(1).join(" — ")])}else rest.push(l)});
+  lines.forEach(l=>{if(/\s\|\s/.test(l))tr.push(l);else if(/^\s{2,}\S.* — /.test(l)){const p=l.trim().split(" — ");const h=p.length>3&&p.length%2===0?p.length/2:1;ex.push([p.slice(0,h).join(" — "),p.slice(h).join(" — ")])}else rest.push(l)});
   if(tr.length>1)tab=entTable(tr);else if(tr.length)rest.push(tr.join("\n"));
-  t=rest.join(" ").replace(/\s+/g," ").trim();
+  // birinchi satr nuqtasiz va qisqa bo'lsa, u sarlavha
+  const rl=rest.map(l=>l.replace(/\s+/g," ").trim().replace(/^[–-]\s+/,"")).filter(Boolean);let hd1=false;
+  if(rl.length>1&&rl[0].length<=60&&!/[.!?:;,]$/.test(rl[0])){title=rl.shift();hd1=true}
+  t=rl.map((l,i)=>i<rl.length-1&&!/[.!?:;,]$/.test(l)?l+".":l).join(" ").trim();
   // signal so'zlar
   t=t.replace(/(Vaqt so'zlari|Signal so'zlar|Kalit so'zlar|Vaqt ravishlari|Signal)\s*:\s*([^.]*(?:\.[a-z]\.)?[^.]*)\.?/gi,(m,h,l)=>{l.split(/\s*,\s*/).forEach(x=>{x=x.trim();if(x&&x.length<40)sig.push(x)});return ""});
   // sarlavha: birinchi " — " yoki ": "
-  const m=t.match(/^(.{2,80}?)(\s[—–]\s|:\s)(.*)$/);
+  const m=hd1?null:t.match(/^(.{2,80}?)(\s[—–]\s|:\s)(.*)$/);
   if(m&&!/[.!?]\s/.test(m[1])){title=m[1];t=m[3]}
   const fm=title.match(/\(([^()]*(?:\+|V\d|-ing)[^()]*)\)/);
   if(fm){formula=fm[1];title=title.replace(fm[0],"").trim()}
   else{const f2=t.match(/^\(([^()]*(?:\+|V\d|-ing)[^()]*)\)\s*[—–:-]?\s*/);if(f2){formula=f2[1];t=t.slice(f2[0].length)}}
   // a → b juftliklari
-  t=t.replace(/((?:[A-Za-z']+\s\+\s)?-?[A-Za-z']+(?:\s[A-Za-z']+)?)\s*→\s*(-?[A-Za-z']+(?:\s[A-Za-z']+)?)/g,(m,a,b)=>{tiles.push([a,b]);return ""});
+  { const AR=/((?:[A-Za-z']+\s\+\s)?-?[A-Za-z']+(?:\s[A-Za-z']+)?)\s*→\s*(-?[A-Za-z']+(?:\s[A-Za-z']+){0,2})/g,am=[...t.matchAll(AR)],
+      // "can→could/…", "hozir → to + V", "a → b → c" bo'lsa hammasi matn (qator) bo'lib qoladi
+      hard=x=>/([\/\w'→]|→\s)$/.test(t.slice(0,x.index))||/^\s*([\/+→]|[\w'])/.test(t.slice(x.index+x[0].length)),
+      soft=x=>/^\s*\(/.test(t.slice(x.index+x[0].length))||(RX_UZ.test(x[1])&&!/^undosh/.test(x[1]))||(RX_UZ.test(x[2])&&!/^go/.test(x[2]));
+    if(!am.some(hard))am.filter(x=>!soft(x)).reverse().forEach(x=>{tiles.unshift([x[1],x[2]]);t=t.slice(0,x.index)+t.slice(x.index+x[0].length)}) }
   // So'z (ma'no) ro'yxati -> plitkalar
   { const WM=/(?<![A-Za-z'])([A-Z][A-Za-z']*(?: [A-Za-z']+){0,2}) \(([^()A-Z][^()]{2,40})\)/g,fw=[...t.matchAll(WM)].filter(x=>!ENW.has(x[1].toLowerCase())||/^[A-Z]/.test(x[1]));
     if(fw.length>=4){fw.forEach(x=>tiles.push([x[1],x[2]]));let u=t;fw.forEach(x=>{u=u.replace(x[0],"")});t=u.replace(/(^|[.:]) *[,;] */g,"$1 ").replace(/\s*,\s*(?=[,.;]|$)/g,"").replace(/\s+/g," ").trim()} }
@@ -93,10 +141,10 @@ function entBullet(raw,ci){
   { const PR=/(?<![A-Za-z'–-]\s)\b([A-Za-z']{2,14})\s[–-]\s([A-Za-z']{2,14})\b(?!\s[–-]\s)/g,found=[...t.matchAll(PR)].filter(x=>!RX_UZ.test(x[1])&&!RX_UZ.test(x[2])&&!ENW.has(x[1].toLowerCase()));
     if(found.length>=3){found.forEach(x=>tiles.push([x[1],x[2]]));let u=t;found.forEach(x=>{u=u.replace(x[0],"")});t=u.replace(/\(\s*[,;\s]*\)/g,"").replace(/\s*,\s*(?=[,.;)]|$)/g,"").replace(/\s+/g," ")} }
   // ikki nuqtadan keyingi inglizcha gap -> misol
-  t=t.replace(/:\s+([A-Z][^.!?:]{6,120}[.!?])/g,(m,x)=>entIsEn(x)?(ex.push([x,""]),": "):m).replace(/:\s*(?=[.:]|$)/g,"");
+  t=t.replace(/:\s+([A-Z][^.!?:()]{6,120}[.!?])(?!\s*[—–→)])/g,(m,x)=>entIsEn(x)?(ex.push([x,""]),". "):m).replace(/:\s*(?=[.:]|$)/g,"").replace(/\.\s*\.\s/g,". ");
   // misol gaplar: qavs ichida yoki gap sifatida
   t=t.replace(/\(([^()]{8,200})\)/g,(m,x)=>{if(entIsEn(x)){x.split(/\s*;\s*|(?<=[.!?])\s+(?=[A-Z])/).forEach(y=>ex.push([y.replace(/^e\.g\.\s*/i,""),""]));return ""}return m});
-  const sents=t.split(/(?<=[.!?])\s+/).filter(Boolean),keep=[],dq=[];
+  const sents=t.split(/(?<=[.!?])\s+(?![—–→·\/])/).filter(Boolean),keep=[],dq=[];
   sents.forEach(s=>{if(entIsEn(s)&&s.length<160)ex.push([s.replace(/[.]$/,m=>m),""]);else if(NEG.test(s))dq.push(s);else keep.push(s)});
   let body=keep.join(" ").replace(/:\s*[,;]\s*/g,": ").replace(/^[\s.,;:]+$/,"").replace(/\(\s*[.,_…\s]*\)/g,"").replace(/\s*[;:,]\s*(?=[;:,.]|$)/g,"").replace(/\s+([.,;:])/g,"$1").replace(/[;,:]\s*$/,"").trim(),list=[];
   { // 6 va undan ortiq qisqa inglizcha so'zlar ro'yxati -> chiplar
@@ -106,7 +154,14 @@ function entBullet(raw,ci){
   }
   const c=ENT_PAL[ci%ENT_PAL.length];
   const secs=[];
-  if(body)secs.push(`<p class="rx-p">${entInl(body)}</p>`);
+  if(body){
+    // sarlavha " — " dan olingan, lekin qolgan qismda ham shunday juftlar bo'lsa, u birinchi qatorga qaytadi
+    let b2=body;const plain=!tiles.length&&!list.length&&!tab&&!ex.length&&!sig.length&&!dq.length,kd=/[—–]/.test(m?m[2]:"");
+    if(kd&&title&&!formula&&/[;.]\s[^;.()]{2,72}\s—\s/.test(body)){b2=title+" — "+body}
+    const rw=b2.length>=(plain?90:150)?entRows(b2):"";
+    if(rw&&b2!==body)title="";
+    secs.push(rw||`<p class="rx-p">${entInl(body)}</p>`);
+  }
   if(list.length)secs.push(`<div class="rx-sig">${list.map(x=>`<span class="rx-chip">${entEsc(x)}</span>`).join("")}</div>`);
   if(tiles.length)secs.push(`<div class="rx-tiles">${tiles.map(p=>`<span class="rx-tile">${p.map((x,k)=>(k?'<i>→</i>':'')+`<b${k?' class="o"':''}>${entEsc(x)}</b>`).join("")}</span>`).join("")}</div>`);
   if(tab)secs.push(tab);
