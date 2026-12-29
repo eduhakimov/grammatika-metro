@@ -13,7 +13,7 @@ Ingliz tili grammatikasini o'zbek tilida, bekatma-bekat o'rgatadigan interaktiv 
 
 ## Ishga tushirish
 
-Onlayn: https://eduhakimov.github.io/grammatika-metro/
+Onlayn: https://eduhakimov.uz/grammatika-metro/
 
 `index.html` faylini brauzerda oching. Server kerak emas, natijalar brauzerning o'zida saqlanadi.
 

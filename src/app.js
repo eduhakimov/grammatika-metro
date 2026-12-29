@@ -875,7 +875,7 @@ function testmaster(arg){
     const go=()=>{const t=arg!=null&&TM.tests[+arg];if(t){cur=t.b;run(t)}else menu()};
     if(TM)return go();
     fetch("testmaster.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TM=d;if(location.hash.startsWith("#testmaster"))go()})
-      .catch(()=>bad(location.protocol==="file:"?"Testlar faylini <code>file://</code> orqali ochib bo'lmaydi. Saytni brauzerda internet orqali (eduhakimov.github.io/grammatika-metro) yoki mahalliy serverda oching.":"Testlarni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."));
+      .catch(()=>bad(location.protocol==="file:"?"Testlar faylini <code>file://</code> orqali ochib bo'lmaydi. Saytni brauzerda internet orqali (eduhakimov.uz/grammatika-metro) yoki mahalliy serverda oching.":"Testlarni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."));
   };
   const bestOfT=t=>P.best[tmKey(t)];
   const stBest=ix=>{const bs=ix.map(i=>bestOfT(TM.tests[i])).filter(b=>b!=null);return [bs.length,bs.length?Math.max(...bs):null]};
