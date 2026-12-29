@@ -2598,7 +2598,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 (function () {
   var NOM = "Grammatika Metro", ASL = "https://eduhakimov.github.io/grammatika-metro/", MUALLIF = "Hakimov Bahtiyorjon Muzaffar o'g'li";
   var host = location.hostname;
-  var ruxsat = host === "eduhakimov.github.io" || host === "localhost" || host === "127.0.0.1";
+  var ruxsat = host === "eduhakimov.uz" || host === "eduhakimov.github.io" || host === "localhost" || host === "127.0.0.1";
   try { if (window.top !== window.self) { window.top.location = window.self.location.href; } } catch (e) { }
   function maydon(t) { return t && t.closest && t.closest("input,textarea,select,[contenteditable]"); }
   document.addEventListener("contextmenu", function (e) { if (!maydon(e.target)) { e.preventDefault(); } });
@@ -2618,7 +2618,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
     var u;
     try { u = new URL(a.getAttribute("href"), location.href); } catch (x) { return; }
     if ((u.protocol === "http:" || u.protocol === "https:") &&
-        u.hostname !== "eduhakimov.github.io" && u.hostname !== location.hostname) {
+        u.hostname !== "eduhakimov.uz" && u.hostname !== "eduhakimov.github.io" && u.hostname !== location.hostname) {
       a.target = "_blank";
       if (!/(^|\s)noopener(\s|$)/.test(a.rel || "")) { a.rel = ((a.rel || "") + " noopener").trim(); }
     }
